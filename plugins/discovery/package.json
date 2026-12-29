@@ -1,0 +1,16 @@
+{
+  "ID": "discovery",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "پیشنهادها و آمار انجمن",
+  "English": "Community discovery",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "server.lua"
+  ],
+  "Engine": true
+}

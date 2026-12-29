@@ -1,0 +1,1 @@
+{{define "ext-push-devices"}}{{$e:=.L}}{{if .PushKey}}<button hidden type="button" data-push="{{.PushKey}}" data-enabled="{{.PushEnabled}}" class="btn alt">{{if .PushEnabled}}{{T $e "خاموش کردن اعلان دستگاه" "Turn off push"}}{{else}}{{T $e "فعال کردن اعلان دستگاه" "Enable push notifications"}}{{end}}</button>{{end}}{{end}}

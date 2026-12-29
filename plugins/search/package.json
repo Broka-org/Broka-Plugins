@@ -1,0 +1,17 @@
+{
+  "ID": "search",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "جستجوی پیشرفته",
+  "English": "Advanced search",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "plugin.js",
+    "server.lua"
+  ],
+  "Engine": true
+}

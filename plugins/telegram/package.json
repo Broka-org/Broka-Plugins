@@ -1,0 +1,17 @@
+{
+  "ID": "telegram",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "ربات تلگرام",
+  "English": "Telegram bot",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [
+    "api"
+  ],
+  "Files": [
+    "server.lua"
+  ],
+  "Engine": true
+}

@@ -1,0 +1,17 @@
+{
+  "ID": "resources",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "کتابخانه و نسخه‌های منابع",
+  "English": "Resource library",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "queries.json",
+    "server.lua"
+  ],
+  "Engine": true
+}

@@ -1,0 +1,6 @@
+{
+  "ID":"bulletin", "Kind":"plugin", "Revision":3,
+  "Name":"تابلوی اعلانات", "English":"Notice board",
+  "Targets":["forum","blog"], "Requires":[],
+  "Files":["server.lua","page.html"]
+}

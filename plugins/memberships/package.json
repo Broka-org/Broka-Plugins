@@ -1,0 +1,17 @@
+{
+  "ID": "memberships",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "اشتراک و پرداخت",
+  "English": "Memberships & billing",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "queries.json",
+    "server.lua"
+  ],
+  "Engine": true
+}

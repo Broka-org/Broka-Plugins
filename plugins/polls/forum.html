@@ -1,0 +1,6 @@
+{{define "ext-polls-filter"}}{{$e:=.L}}<a href="{{url .Here "poll" "1"}}">{{T $e "نظرسنجی‌ها" "Polls"}}</a>{{end}}
+{{define "ext-polls-form"}}{{$t:=.Topic}}{{$e:=.L}}{{if .Options}}
+<form class="panel box stack" method="post" action="/t/{{$t.id}}/action">{{template "csrf" .}}<h3>{{T $e "نظرسنجی" "Poll"}}</h3>
+{{range .Options}}<label class="inline"><input type="radio" name="choice" value="{{.i}}" {{if .voted}}checked{{end}} required>{{.label}} <small>{{N $e .n}} {{T $e "رأی" "votes"}}</small></label>{{end}}
+{{if .CanWrite}}<button class="btn alt" name="action" value="vote">{{T $e "ثبت رأی" "Vote"}}</button>{{end}}</form>{{end}}{{end}}
+{{define "ext-polls-compose"}}{{$e:=.L}}<details><summary class="link">{{ico "chart-no-axes-column"}}{{T $e "افزودن نظرسنجی" "Add a poll"}}</summary><label>{{T $e "۲ تا ۸ گزینه، هر گزینه در یک خط" "2–8 options, one per line"}}<textarea name="poll" maxlength="960"></textarea></label></details>{{end}}

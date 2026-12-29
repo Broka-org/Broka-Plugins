@@ -1,0 +1,78 @@
+package forum
+
+import (
+	"sync"
+	"time"
+)
+
+type summary struct {
+	mu                      sync.Mutex
+	revision                int64
+	until                   time.Time
+	tags, trending, leaders []M
+}
+
+func (r *request) loadScope() {
+	r.openIDs = map[int64]bool{}
+	r.public = map[int64]bool{}
+	r.scope = []int64{}
+	cats := r.rows("SELECT c.*,s.writable,s.public,s.depth FROM category_scope($1,$2) s JOIN categories c ON c.id=s.cid ORDER BY s.ordering", r.uid, r.level)
+	for _, c := range cats {
+		id := c["id"].(int64)
+		r.scope = append(r.scope, id)
+		r.openIDs[id] = c["writable"].(bool)
+		r.public[id] = c["public"].(bool)
+		c["archived"] = !r.openIDs[id]
+	}
+	r.data["Cats"] = cats
+}
+func (r *request) summaries(feed bool) {
+	// Only guest summaries can be shared. Private permissions and personalized
+	// results never enter the cache. Revision participates in the same commit
+	// as every change that could make a cached title or author private.
+	if r.uid != 0 {
+		r.loadTags()
+		if feed {
+			r.loadRail()
+		}
+		return
+	}
+	c := &r.App.publicSummary
+	rev := r.data["Config"].(M)["revision"].(int64)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.revision != rev || time.Now().After(c.until) {
+		r.loadTags()
+		c.tags = r.data["Tags"].([]M)
+		c.trending = nil
+		c.leaders = nil
+		c.revision = rev
+		c.until = time.Now().Add(8 * time.Second)
+	}
+	r.data["Tags"] = c.tags
+	if feed {
+		if c.leaders == nil {
+			r.loadRail()
+			c.leaders = r.data["Leaders"].([]M)
+			c.trending = r.data["Trending"].([]M)
+		}
+		r.data["Trending"] = c.trending
+		r.data["Leaders"] = c.leaders
+	}
+}
+func (r *request) loadTags() {
+	r.data["Tags"] = r.rows(`SELECT tag,count(*) AS n FROM (SELECT tags FROM topics t JOIN categories c ON c.id=t.cid WHERE NOT t.hidden AND c.id=ANY($1::bigint[]) ORDER BY t.active DESC,t.id DESC LIMIT 500) hot CROSS JOIN unnest(hot.tags) tag GROUP BY tag ORDER BY n DESC,tag LIMIT 8`, r.scope)
+}
+func (r *request) loadRail() {
+	r.data["Trending"] = r.rows("SELECT * FROM (SELECT "+topicCols+joins+"WHERE"+visible+"AND NOT t.pinned AND t.replies>0 ORDER BY t.active DESC,t.id DESC LIMIT 500) t ORDER BY (t.replies+ln(1+t.views::float8))/power(1+greatest(0,extract(epoch from (now()-t.active))::float8)/86400,0.65) DESC,t.id DESC LIMIT 4", r.scope)
+	if r.uid == 0 && r.data["Config"].(M)["directory_members"] == true {
+		r.data["Leaders"] = []M{}
+		return
+	}
+	r.data["Leaders"] = r.rows(`WITH recent AS (
+ SELECT p.id,p.uid,t.answer FROM posts p JOIN topics t ON t.id=p.tid JOIN categories c ON c.id=t.cid
+ WHERE NOT p.hidden AND NOT t.hidden AND c.id=ANY($1::bigint[]) ORDER BY p.id DESC LIMIT 1000),
+ scores AS (SELECT p.uid,sum(1+CASE WHEN p.answer=p.id THEN 10 ELSE 0 END+(SELECT count(*) FROM likes WHERE pid=p.id)*2)::bigint AS score
+ FROM recent p GROUP BY p.uid ORDER BY score DESC,p.uid LIMIT 25)
+ SELECT u.id,u.name,u.avatar,s.score FROM scores s JOIN users u ON u.id=s.uid WHERE NOT banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $2>0) AND NOT EXISTS (SELECT FROM relations WHERE kind='ignore' AND ((uid=u.id AND other=$2) OR (uid=$2 AND other=u.id))) ORDER BY s.score DESC,u.id LIMIT 5`, r.scope, r.uid)
+}

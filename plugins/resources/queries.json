@@ -1,0 +1,5 @@
+{
+  "catalog": "SELECT a.id,a.downloads,t.id AS tid,t.title,u.name,x.version,x.created,\n (SELECT round(avg(stars),1)::text FROM reviews WHERE rid=a.id) AS rating\n FROM resources a JOIN topics t ON t.id=a.tid JOIN users u ON u.id=t.uid JOIN categories c ON c.id=t.cid\n JOIN LATERAL(SELECT version,created FROM releases WHERE rid=a.id ORDER BY id DESC LIMIT 1) x ON true WHERE NOT t.hidden AND c.id=ANY($1::bigint[])  ORDER BY x.created DESC LIMIT 25 OFFSET $2",
+  "releases": "SELECT id,version,notes,ext,created,octet_length(asset) AS size FROM releases WHERE rid=$1 ORDER BY id DESC LIMIT 30",
+  "reviews": "SELECT v.stars,v.body,u.name FROM reviews v JOIN users u ON u.id=v.uid WHERE v.rid=$1 ORDER BY updated DESC LIMIT 50"
+}

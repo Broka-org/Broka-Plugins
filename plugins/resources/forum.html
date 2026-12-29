@@ -1,0 +1,18 @@
+{{define "ext-resources-library"}}{{$e:=.L}}<section class="stack">
+<h1>{{T $e "کتابخانهٔ منابع" "Resource library"}}</h1>
+<p>{{T $e "برای انتشار یک منبع، گفتگویی بسازید و در بخش منابع آن، اولین نسخه را بارگذاری کنید." "To publish a resource, start a discussion and upload the first version in its resources section."}}</p>
+{{range .Resources}}<a class="panel box stack" href="/t/{{.tid}}#resources"><h3>{{.title}}</h3><div class="inline"><b>{{.name}}</b><span class="chip">{{.version}}</span><small>{{N $e .downloads}} {{T $e "دریافت" "downloads"}}</small>{{if .rating}}<span>★ {{.rating}}</span>{{end}}</div></a>
+{{else}}{{template "empty" .}}{{end}}{{template "pagination" .}}</section>{{end}}
+{{define "ext-resources-resource"}}{{$e:=.L}}
+{{if or .Topic.resource .CanRelease}}<section class="panel box stack" id="resources"><h3>{{T $e "منابع این گفتگو" "Discussion resources"}}</h3>
+{{if .CanRelease}}<details><summary>{{T $e "انتشار نسخهٔ تازه" "Publish a release"}}</summary>
+<form class="stack" action="/resources/{{.Topic.id}}" enctype="multipart/form-data" method="post">{{template "csrf" .}}
+<label>{{T $e "نسخه" "Version"}}<input name="version" maxlength="40" required dir="auto" placeholder="1.0"></label>
+<label>{{T $e "تغییرات نسخه" "Release notes"}}<textarea name="notes" required minlength="2" maxlength="800" dir="auto"></textarea></label>
+<label>PDF / TXT · 3 MB<input name="file" type="file" accept=".txt,.pdf" required></label>
+<button class="btn" name="action" value="release">{{T $e "انتشار" "Publish"}}</button></form></details>{{end}}
+{{range .Releases}}<article class="stack"><div class="inline"><a class="btn alt" href="/download/{{.id}}">{{T $e "دریافت نسخه" "Download"}} {{.version}}</a><small dir="ltr">{{.ext}} · {{.size}} B · {{$e.Date .created}}</small></div><p dir="auto">{{.notes}}</p></article>{{end}}
+{{if and .Topic.resource .CanWrite (ne .UID .Topic.uid) .MayReview}}<form class="stack" action="/resources/{{.Topic.id}}" method="post">{{template "csrf" .}}
+<div class="inline"><label for="stars">{{T $e "امتیاز شما" "Your rating"}}</label><select name="stars" id="stars"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></div>
+<textarea name="review" rows="2" placeholder="{{T $e "تجربهٔ استفاده از منبع…" "Share your experience…"}}" minlength="3" maxlength="500" dir="auto" required></textarea><button class="btn alt" name="action" value="review">{{T $e "ثبت یا به‌روزرسانی نقد" "Save review"}}</button></form>{{end}}
+{{range .Reviews}}<article><b>{{.name}} · ★ {{N $e .stars}}</b><p dir="auto">{{.body}}</p></article>{{end}}</section>{{end}}{{end}}

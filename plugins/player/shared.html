@@ -1,0 +1,29 @@
+{{define "ext-player-profile-track"}}{{with .Track}}{{template "ext-player-listen" (list $ .)}}{{end}}{{end}}
+{{define "ext-player-listen"}}{{$d:=index . 0}}{{$e:=$d.L}}{{with index . 1}}
+<section class="soundbox" data-sound="{{$d.P}}/play/{{.id}}" data-kind="{{if .video}}video{{else}}audio{{end}}">
+<div class="packrow"><div><small dir="ltr">{{.mime}}{{if .external}} · {{.external}}{{end}}</small><strong dir="auto">{{.title}}</strong></div>
+<button type="button" class="btn" data-listen>▶ {{T $e "پخش" "Play"}}</button></div>
+{{if .external}}<small>{{T $e "با پخش، نشانی اینترنتی شما برای میزبان خارجی قابل مشاهده می‌شود." "Playback shares your IP address with the external host."}}</small>{{end}}
+</section>{{end}}{{end}}
+{{define "ext-player-access"}}{{$e:=index . 0}}{{$a:=index . 1}}<select name="audience" aria-label="{{T $e "دسترسی" "Visibility"}}">
+<option value="private" {{if eq $a "private"}}selected{{end}}>{{T $e "فقط خودم" "Only me"}}</option>
+<option value="members" {{if eq $a "members"}}selected{{end}}>{{T $e "اعضا" "Members"}}</option><option value="public" {{if eq $a "public"}}selected{{end}}>{{T $e "عمومی" "Public"}}</option></select>{{end}}
+{{define "ext-player-media-desk"}}{{$e:=.L}}<div class="stack extension-center">{{if .Selected}}{{template "ext-player-listen" (list . .Selected)}}{{else}}
+<h1>{{.Title}}</h1>
+{{if not .HasPlayer}}<p>{{T $e "پخش‌کننده نصب نشده است. برای فعال‌سازی به مرکز بسته‌ها بروید." "The player is not installed. Enable it in the package center."}}</p>
+{{else if .CanUpload}}<form method="post" action="{{.P}}/sound" enctype="multipart/form-data" class="stack panel box">{{template "csrf" .}}
+<label>{{T $e "عنوان رسانه" "Media title"}}<input name="title" maxlength="90" required></label>
+<label>{{T $e "صدا یا ویدیو" "Audio or video"}} · {{.Config.media_mb}} MiB<input type="file" name="file" accept="audio/*,video/*"></label>
+{{if .Config.remote_media}}<label>{{T $e "یا پیوند مستقیم از میزبان مجاز" "Or direct link from an approved host"}}<input dir="ltr" name="link" type="url" placeholder="https://"></label>{{end}}
+{{template "ext-player-access" (list .L "private")}}
+<label class="check"><input type="checkbox" name="rights" required>{{T $e "مجوز استفاده و انتشار این اثر را دارم." "I have permission to use and share this work."}}</label>
+<button class="btn" name="action" value="add">{{T $e "افزودن رسانه" "Add media"}}</button></form>
+{{else}}<p>{{T $e "افزودن رسانه برای اعضا بسته است." "Member uploads are disabled."}}</p>{{end}}
+{{range .Recordings}}<form method="post" action="{{$.P}}/sound" class="panel box stack">{{template "csrf" $}}<input type="hidden" name="id" value="{{.id}}">
+<strong dir="auto">{{.title}}</strong><small dir="ltr">{{.mime}} · {{.backend}}</small>
+{{if $.HasPlayer}}<a class="link" href="{{$.P}}/sound?id={{.id}}">{{T $e "پخش و اشتراک پیوند" "Play & share link"}} ↗</a>
+<input readonly dir="ltr" value="[{{.title}}]({{$.Base}}/sound?id={{.id}})" aria-label="Markdown">
+{{template "ext-player-access" (list $e .audience)}}
+{{if .audio}}<label class="check"><input name="profile" type="checkbox" {{if .profile}}checked{{end}}>{{T $e "آهنگ منتخب پروفایل" "Featured profile song"}}</label>{{end}}
+<button class="btn" name="action" value="save">{{T $e "ذخیره" "Save"}}</button>{{end}}
+<details><summary>{{T $e "حذف رسانه" "Delete media"}}</summary><button class="btn alt" name="action" value="remove">{{T $e "حذف دائمی" "Delete permanently"}}</button></details></form>{{end}}{{end}}</div>{{end}}

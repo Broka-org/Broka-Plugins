@@ -1,0 +1,15 @@
+{
+  "ID": "editorial-policy",
+  "Kind": "plugin",
+  "Name": "حداقل طول نوشته",
+  "English": "Editorial length policy",
+  "Revision": 1,
+  "Targets": [
+    "forum",
+    "blog"
+  ],
+  "Requires": [],
+  "Files": [
+    "server.lua"
+  ]
+}

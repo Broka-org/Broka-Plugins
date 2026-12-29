@@ -1,0 +1,17 @@
+{
+  "ID": "activity",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "فعالیت و جستجوهای ذخیره‌شده",
+  "English": "Activity & saved searches",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "queries.json",
+    "server.lua"
+  ],
+  "Engine": true
+}

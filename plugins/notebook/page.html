@@ -1,0 +1,12 @@
+{{$fa:=eq .Language "fa"}}<section class="panel box stack">
+<h1>{{if $fa}}دفترچهٔ شخصی{{else}}Personal notebook{{end}}</h1>
+<nav class="inline"><a class="btn alt" href="{{.Base}}?section=reading">{{if $fa}}مطالعه{{else}}Reading{{end}}</a>
+<a class="btn alt" href="{{.Base}}?section=drafts">{{if $fa}}پیش‌نویس{{else}}Drafts{{end}}</a>
+<a class="btn alt" href="{{.Base}}?section=ideas">{{if $fa}}ایده‌ها{{else}}Ideas{{end}}</a></nav>
+<form method="post" class="stack" action="{{.Base}}">
+<input name="csrf" type="hidden" value="{{.CSRF}}"><input name="revision" type="hidden" value="{{.Revision}}">
+<input name="section" type="hidden" value="{{.View.section}}">
+<label>{{if $fa}}{{if eq .View.section "reading"}}مطالعه{{else if eq .View.section "ideas"}}ایده‌ها{{else}}پیش‌نویس{{end}}{{else}}{{.View.section}}{{end}}
+<textarea name="text" rows="12" maxlength="3000" dir="auto">{{.View.text}}</textarea></label>
+<small>{{if $fa}}فقط در حساب شما نمایش داده می‌شود. مدیر پایگاه داده به متن دسترسی دارد.{{else}}Only your account can view this page. Database operators can read the stored text.{{end}}</small>
+<div class="inline"><button class="btn" name="action" value="write">{{if $fa}}ذخیره{{else}}Save{{end}}</button><button class="btn alt" name="action" value="clear" data-confirm>{{if $fa}}پاک کردن این بخش{{else}}Clear section{{end}}</button></div></form></section>

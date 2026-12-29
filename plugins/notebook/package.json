@@ -1,0 +1,16 @@
+{
+  "ID": "notebook",
+  "Kind": "plugin",
+  "Name": "دفترچهٔ شخصی",
+  "English": "Personal notebook",
+  "Revision": 1,
+  "Targets": [
+    "forum",
+    "blog"
+  ],
+  "Requires": [],
+  "Files": [
+    "server.lua",
+    "page.html"
+  ]
+}

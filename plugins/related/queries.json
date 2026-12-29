@@ -1,0 +1,4 @@
+{
+  "topics": "SELECT t.id,t.title FROM topics t JOIN categories c ON c.id=t.cid WHERE  NOT t.hidden AND c.id=ANY($1::bigint[]) AND t.tags && (SELECT tags FROM topics WHERE id=$2) AND t.id<>$2 ORDER BY t.active DESC LIMIT $3",
+  "articles": "SELECT a.id,a.slug,a.title,a.summary,a.section,a.cover,a.asset,a.published,a.updated,a.featured,a.language,a.topic,a.replies,a.discussion,u.name FROM blog_articles a JOIN blog_people u ON u.id=a.uid WHERE a.published IS NOT NULL AND a.published<=now() AND a.id<>$1 ORDER BY (a.section=$2) DESC,a.published DESC LIMIT $3"
+}

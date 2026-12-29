@@ -1,0 +1,18 @@
+{
+  "ID": "sponsor",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "حامی مالی",
+  "English": "Sponsor placement",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [
+    "discovery"
+  ],
+  "Files": [
+    "forum.html",
+    "server.lua"
+  ],
+  "Engine": true
+}

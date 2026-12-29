@@ -1,0 +1,17 @@
+{{define "ext-discovery-rail"}}{{$e:=.L}}
+<aside class="rail">
+{{template "ext-sponsor-banner" .}}
+{{if .Trending}}<section class="panel trends">
+<h2><span class="orange">{{ico "flame"}}</span>{{T $e "گفتگوهای داغ" "Trending now"}}</h2>
+{{range .Trending}}
+<a class="trend" href="/t/{{.id}}"><strong dir="auto">{{.title}}</strong>
+<div class="meta">{{template "avatar" .}}<span>{{.name}}</span><em></em><span>{{N $e .replies}} {{T $e "پاسخ" "replies"}}</span></div></a>
+{{else}}{{template "empty" .}}{{end}}
+<a class="more" href="/?tab=hot">{{T $e "مشاهده همه" "View all"}}{{ico "arrow-left"}}</a>
+</section>
+{{end}}{{if .Leaders}}<section class="panel leaders">
+<h2><span class="yellow">{{ico "trophy"}}</span>{{T $e "اعضای برتر" "Top members"}}</h2>
+{{range $i,$u:=.Leaders}}<a class="leader" href="/u/{{.id}}">{{template "avatar" .}}<strong>{{.name}}</strong>{{if lt $i 3}}<span class="medal m{{$i}}">{{ico "badge-check"}}</span>{{end}}<small>{{N $e .score}} {{T $e "امتیاز" "pts"}}</small></a>{{else}}{{template "empty" .}}{{end}}
+<a class="more" href="/members">{{T $e "همه اعضا" "All members"}}{{ico "arrow-left"}}</a>
+</section>
+{{end}}</aside>{{end}}

@@ -1,0 +1,3 @@
+{
+  "offers": "SELECT t.id,t.name,t.days,t.price<>' ' AND t.price<>'' AS offered, m.uid IS NOT NULL AS member,m.expires\n FROM teams t LEFT JOIN memberships m ON m.team=t.id AND m.uid=$1 AND (m.expires IS NULL OR m.expires>now())\n WHERE m.uid IS NOT NULL OR (t.price<>'' AND $2) ORDER BY t.id"
+}

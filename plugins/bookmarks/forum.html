@@ -1,0 +1,1 @@
+{{define "ext-bookmarks-save"}}{{$t:=.Topic}}{{$e:=.L}}<button class="link {{if $t.saved}}on{{end}}" name="action" value="bookmark">{{ico "bookmark"}}{{if $t.saved}}{{T $e "نشان‌شده" "Saved"}}{{else}}{{T $e "نشان کردن" "Save"}}{{end}}</button>{{end}}

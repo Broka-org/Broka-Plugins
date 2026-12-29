@@ -1,0 +1,16 @@
+{{define "ext-search-advanced"}}{{$e:=.L}}
+<dialog id="advanced"><div class="stack box">
+<div class="heading"><h2>{{T $e "جستجوی پیشرفته" "Advanced search"}}</h2><button type="button" data-close class="plain" aria-label="Close">×</button></div>
+<form action="/" method="get" class="stack">
+<label>{{T $e "کلیدواژه" "Keywords"}}<input name="q" value="{{.Query}}" maxlength="100"></label>
+<label class="inline"><input name="titles" type="checkbox" value="1">{{T $e "فقط در عنوان" "Search titles only"}}</label>
+<div class="cards">
+<label>{{T $e "نوع محتوا" "Content type"}}<select name="kind"><option value="">{{T $e "همه" "All"}}</option>{{template "kinds" .}}</select></label>
+<label>{{T $e "انجمن" "Forum"}}<select name="category"><option value="">{{T $e "همه" "All"}}</option>{{range .Cats}}<option value="{{.id}}" {{if eq $.CatID .id}}selected{{end}}>{{T $e .fa .en}}</option>{{end}}</select></label>
+<label>{{T $e "نام نویسنده" "Author name"}}<input name="by" maxlength="40"></label>
+<label>{{T $e "برچسب" "Tag"}}<input name="tag" maxlength="36"></label>
+<label>{{T $e "حداقل پاسخ" "Minimum replies"}}<input name="minimum" type="number" min="0"></label>
+<label>{{T $e "از تاریخ" "Posted since"}}<input type="date" name="after"></label>
+<label>{{T $e "پیشوند" "Prefix"}}<input name="prefix" maxlength="24"></label></div>
+<button class="btn">{{ico "search"}}{{T $e "جستجو" "Search"}}</button></form></div></dialog>
+{{end}}

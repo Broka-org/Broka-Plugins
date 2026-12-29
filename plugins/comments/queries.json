@@ -1,0 +1,4 @@
+{
+  "approved": "SELECT name,body,created FROM blog_comments WHERE article=$1 AND approved ORDER BY id DESC LIMIT 100",
+  "moderation": "SELECT c.id,c.name,c.body,c.approved,a.title FROM blog_comments c JOIN blog_articles a ON c.article=a.id ORDER BY c.approved,c.id DESC LIMIT $1"
+}

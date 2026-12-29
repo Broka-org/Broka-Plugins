@@ -1,0 +1,3 @@
+{
+  "results": "SELECT x.n::int AS i,x.label,count(v.uid) AS n,coalesce(bool_or(v.uid=$2),false) AS voted FROM topics t CROSS JOIN unnest(t.poll) WITH ORDINALITY AS x(label,n) LEFT JOIN votes v ON v.tid=t.id AND v.choice=x.n WHERE t.id=$1 GROUP BY x.n,x.label ORDER BY x.n"
+}

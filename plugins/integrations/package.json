@@ -1,0 +1,15 @@
+{
+  "ID": "integrations",
+  "Kind": "plugin",
+  "Revision": 1,
+  "Name": "ارسال رویدادهای عمومی",
+  "English": "Public event delivery",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "server.lua"
+  ],
+  "Engine": true
+}

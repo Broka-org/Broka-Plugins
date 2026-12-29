@@ -1,0 +1,16 @@
+{
+  "ID": "bookmarks",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "نشانک‌ها",
+  "English": "Bookmarks",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "server.lua"
+  ],
+  "Engine": true
+}

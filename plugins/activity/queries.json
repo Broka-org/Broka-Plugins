@@ -1,0 +1,4 @@
+{
+  "collections": "SELECT id,title,query,shared,uid FROM collections WHERE shared OR uid=$1 ORDER BY shared DESC,id DESC LIMIT 100",
+  "events": "SELECT p.id,p.uid,p.created,p.root,left(p.body,180) AS excerpt,t.title,t.kind,u.name,u.avatar FROM posts p JOIN topics t ON t.id=p.tid JOIN users u ON u.id=p.uid JOIN categories c ON c.id=t.cid WHERE  NOT t.hidden AND c.id=ANY($1::bigint[])  AND NOT p.hidden AND NOT EXISTS(SELECT FROM relations WHERE uid=$2 AND other=p.uid AND kind='ignore')"
+}

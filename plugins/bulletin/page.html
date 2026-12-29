@@ -1,0 +1,20 @@
+{{if .Widget}}<aside class="panel box notice"><a href="{{.Base}}" dir="auto">{{.View.body}}</a></aside>{{else}}
+{{$fa:=eq .Language "fa"}}
+<section class="panel box stack">
+  <h1>{{if $fa}}تابلوی اعلانات{{else}}Notice board{{end}}</h1>
+  {{if .View.body}}<p dir="auto">{{.View.body}}</p>{{else}}
+  <p>{{if $fa}}در حال حاضر اطلاعیه‌ای منتشر نشده است.{{else}}There are no current notices.{{end}}</p>{{end}}
+  <a href="{{.Base}}/feed">{{if $fa}}خروجی عمومی{{else}}Public feed{{end}} · JSON</a>
+  {{if .View.edit}}
+  <form method="post" class="stack" action="{{.Base}}">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="revision" value="{{.Revision}}">
+    <input type="hidden" name="version" value="{{.View.version}}">
+    <label>فارسی<textarea dir="rtl" rows="5" maxlength="2000" name="fa">{{.View.fa}}</textarea></label>
+    <label>English<textarea dir="ltr" rows="5" maxlength="2000" name="en">{{.View.en}}</textarea></label>
+    <div class="inline"><button class="btn" name="action" value="publish">{{if $fa}}انتشار عمومی{{else}}Publish publicly{{end}}</button>
+    <button class="btn alt" name="action" value="clear" data-confirm>{{if $fa}}برداشتن اطلاعیه{{else}}Unpublish{{end}}</button></div>
+  </form>
+  {{end}}
+</section>
+{{end}}

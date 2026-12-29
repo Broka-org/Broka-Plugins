@@ -1,0 +1,17 @@
+{
+  "ID": "lab",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "انتخاب داده برای بروکالب",
+  "English": "Broka Lab opt-in",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "policy.json",
+    "server.lua",
+    "forum.html"
+  ],
+  "Engine": true
+}

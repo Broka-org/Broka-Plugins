@@ -1,0 +1,5 @@
+{{define "ext-gallery-gallery"}}{{$e:=.L}}<section class="stack">
+<h1>{{T $e "نگارخانهٔ انجمن" "Community gallery"}}</h1>
+<p>{{T $e "اولین تصویر هر نوشته را اینجا ببینید. برای دیدن بقیه، گفتگو را باز کنید." "Browse cover images. Open a discussion to see all its attachments."}}</p>
+<div class="gallery">{{range .Images}}<article class="panel"><img class="attachment" src="/image/{{.id}}" alt="{{.title}}" loading="lazy"><a href="/p/{{.id}}">{{.title}}</a><small>{{.name}}</small></article>{{else}}{{template "empty" .}}{{end}}</div>
+{{if .Older}}<a class="btn alt" href="{{.Older}}">{{T $e "قدیمی‌تر" "Older images"}}</a>{{end}}</section>{{end}}

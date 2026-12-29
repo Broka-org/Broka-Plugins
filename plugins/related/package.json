@@ -1,0 +1,19 @@
+{
+  "ID": "related",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "محتوای پیشنهادی",
+  "English": "Related content",
+  "Targets": [
+    "forum",
+    "blog"
+  ],
+  "Requires": [],
+  "Files": [
+    "blog.html",
+    "forum.html",
+    "queries.json",
+    "server.lua"
+  ],
+  "Engine": true
+}

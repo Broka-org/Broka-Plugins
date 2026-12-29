@@ -1,0 +1,3 @@
+{{define "ext-sponsor-banner"}}{{$e:=.L}}{{if and .Config.sponsor .Config.sponsor_url}}<a href="{{.Config.sponsor_url}}" class="panel box" rel="sponsored nofollow noreferrer"><small>{{T $e "حامی انجمن" "Sponsor"}}</small><h3>{{.Config.sponsor}}</h3></a>{{end}}{{end}}
+{{define "ext-sponsor-fields"}}{{$e:=.L}}<label>{{T $e "متن تبلیغ" "Sponsor text"}}<input name="sponsor" maxlength="120" value="{{.Config.sponsor}}"></label>
+<label>{{T $e "لینک حامی" "Sponsor link"}}<input name="sponsor_url" type="url" dir="ltr" value="{{.Config.sponsor_url}}"></label>{{end}}

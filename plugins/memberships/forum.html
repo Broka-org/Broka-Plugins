@@ -1,0 +1,8 @@
+{{define "ext-memberships-upgrades"}}{{$e:=.L}}<div class="stack"><h1>{{.Title}}</h1>
+{{if .PaidReturn}}<div class="panel notice">{{T $e "پس از دریافت تأیید سرویس پرداخت، دسترسی شما به‌روز می‌شود." "Access updates after the payment provider confirms your payment."}}</div>{{end}}
+<div class="cards">{{range .Plans}}<div class="panel box stack"><h2>{{.name}}</h2>
+{{if .member}}<p class="teal">{{if .expires}}{{T $e "اعتبار تا" "Active until"}} {{$e.Date .expires}}{{else}}{{T $e "دائمی" "Permanent"}}{{end}}</p>{{end}}
+{{if and $.Payments .offered (or (not .member) .expires)}}<form class="stack" method="post" action="/checkout">{{template "csrf" $}}<input type="hidden" name="team" value="{{.id}}"><p>{{N $e .days}} {{T $e "روز عضویت، خرید یک‌باره" "days of access, one-time purchase"}}</p>
+<button class="btn">{{T $e "مشاهده هزینه و پرداخت در Stripe" "Review price and pay with Stripe"}}</button></form>{{end}}</div>{{else}}{{template "empty" $}}{{end}}</div></div>{{end}}
+{{define "ext-memberships-price"}}{{$e:=.L}}<label>{{T $e "شناسهٔ قیمت Stripe برای عضویت پولی (اختیاری)" "Optional Stripe price ID"}}<input name="price" dir="ltr" placeholder="price_…"></label>
+<label>{{T $e "مدت عضویت خریداری‌شده به روز" "Paid access days"}}<input name="days" type="number" min="1" max="3650" value="30"></label>{{end}}

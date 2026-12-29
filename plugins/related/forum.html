@@ -1,0 +1,1 @@
+{{define "ext-related-discussion"}}{{$e:=.L}}{{if .Similar}}<div class="panel box stack"><h3>{{T $e "گفتگوهای مرتبط" "Related discussions"}}</h3>{{range .Similar}}<a href="/t/{{.id}}">{{.title}}</a>{{end}}</div>{{end}}{{end}}

@@ -1,0 +1,3 @@
+{{define "ext-bridge-settings"}}{{$l:=.L}}{{if .SyncReady}}<a href="{{.BlogURL}}/">{{.BlogURL}}</a><label class="inline"><input name="blog" type="checkbox" {{if .Config.blog_enabled}}checked{{end}}>{{T $l "ایجاد گفتگوی خودکار برای نوشته‌های بلاگ" "Enable discussion sync from Blog"}}</label>
+<label>{{T $l "انجمن عمومی مقصد" "Public destination"}}<select name="category">{{range .Cats}}{{if and .public .writable}}<option value="{{.id}}" {{if eq .id $.Config.blog_category}}selected{{end}}>{{T $l .fa .en}}</option>{{end}}{{end}}</select></label>
+{{else}}<p>{{T $l "برای اتصال بلاگ، نشانی مبدأ و کلید مشترک را در محیط سرور وارد کنید." "Set the blog URL and shared key in the server environment to connect Blog."}}</p>{{end}}{{end}}

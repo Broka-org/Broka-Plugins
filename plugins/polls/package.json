@@ -1,0 +1,17 @@
+{
+  "ID": "polls",
+  "Kind": "plugin",
+  "Revision": 3,
+  "Name": "نظرسنجی",
+  "English": "Polls",
+  "Targets": [
+    "forum"
+  ],
+  "Requires": [],
+  "Files": [
+    "forum.html",
+    "queries.json",
+    "server.lua"
+  ],
+  "Engine": true
+}

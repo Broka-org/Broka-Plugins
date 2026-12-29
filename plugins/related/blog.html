@@ -1,0 +1,1 @@
+{{define "ext-related-reading"}}{{$l:=.L}}{{if .Related}}<hr><h2>{{T $l "برای مطالعهٔ بیشتر" "Keep reading"}}</h2>{{range .Related}}<a class="link" href="{{$.P}}/p/{{.slug}}">{{.title}}</a>{{end}}{{end}}{{end}}

@@ -1,0 +1,3 @@
+{
+  "posts": "SELECT id,uid,body,created,edited,root FROM posts WHERE tid=$1 AND NOT hidden ORDER BY root DESC,created,id LIMIT $3 OFFSET $2"
+}

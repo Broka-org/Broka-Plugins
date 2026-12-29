@@ -1,0 +1,3 @@
+{
+  "picker": "SELECT * FROM reactions WHERE enabled ORDER BY code"
+}
