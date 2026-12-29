@@ -369,9 +369,7 @@ func (p Panel) Bootstrap(ctx context.Context, tx pgx.Tx, id, version string) err
 	if id == "" || id == "plain" {
 		return nil
 	}
-	if id != "*" && id != "modern" && id != "classic" {
-		return incompatible
-	}
+
 	receipt, e := catalog.Fetch(ctx, catalog.PackageSource(), "catalog.json", 256<<10)
 	if e != nil {
 		return e
@@ -398,9 +396,9 @@ func (p Panel) Bootstrap(ctx context.Context, tx pgx.Tx, id, version string) err
 	if p.apply(ctx, tx, "install", id, staged, proof, todo) != 0 {
 		return incompatible
 	}
-	if id == "classic" {
+	if id != "*" {
 		config, _, _, _ := p.names()
-		_, e = tx.Exec(ctx, "UPDATE "+config+" SET display=jsonb_set(display::jsonb,'{layout}',to_jsonb('classic'::text))::text")
+		_, e = tx.Exec(ctx, "UPDATE "+config+" SET display=jsonb_set(display::jsonb,'{layout}',to_jsonb($1::text))::text", id)
 	}
 	return e
 }

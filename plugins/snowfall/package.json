@@ -1,0 +1,18 @@
+{
+  "ID": "snowfall",
+  "Kind": "plugin",
+  "Name": "بارش برف",
+  "English": "Snowfall",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "season-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

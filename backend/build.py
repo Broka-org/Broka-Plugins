@@ -35,7 +35,7 @@ def main():
             shutil.copytree(styles, catalog / "styles")
         else:
             (catalog / "styles").mkdir()
-        subprocess.run(["go", "run", "-mod=readonly", "./cmd/broka-hub",
+        subprocess.run(["go", "run", "-mod=readonly", "./cmd/broka-sign",
                         "-mode", "check", "-packages", str(catalog)],
                        cwd=work, env=env, check=True)
         for product, command in (("forum", "broka"), ("blog", "blog")):

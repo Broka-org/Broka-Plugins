@@ -50,9 +50,9 @@ func extensions(p *page) {
 	must(e)
 	p.d["Labels"] = string(b)
 	p.d["Saved"] = p.URL.Query().Has("saved")
-	p.d["DeskURL"] = p.prefix + "/extensions?tab=hub"
+	p.d["DeskURL"] = p.prefix + "/extensions?tab=packages"
 	p.library().Management(p.Context(), p.d, p.URL.Query().Has("refresh"))
-	p.render("extensions", "Broka Hub")
+	p.render("extensions", "GitHub · Broka")
 }
 func privacy(p *page) {
 	check(p.user > 0, 401)

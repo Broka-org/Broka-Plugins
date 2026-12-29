@@ -1,0 +1,1 @@
+.bk-field{position:relative;width:100%;min-width:0;flex:1 1 190px}.bk-field>textarea{box-sizing:border-box;display:block;width:100%}.bk-scene{position:absolute;pointer-events:none;z-index:1;max-width:100%}.bk-field:focus-within .bk-scene{visibility:hidden}@media print,(prefers-reduced-motion:reduce){.bk-scene{display:none!important}}

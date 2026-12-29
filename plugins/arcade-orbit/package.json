@@ -1,0 +1,18 @@
+{
+  "ID": "arcade-orbit",
+  "Kind": "plugin",
+  "Name": "مدار",
+  "English": "Orbit",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "play-tools"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

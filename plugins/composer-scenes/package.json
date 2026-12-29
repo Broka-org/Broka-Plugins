@@ -1,0 +1,19 @@
+{
+  "ID": "composer-scenes",
+  "Kind": "plugin",
+  "Name": "صحنه‌های کادر نوشتن",
+  "English": "Idle composer scenes",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "season-studio"
+  ],
+  "Files": [
+    "plugin.css",
+    "plugin.js"
+  ]
+}

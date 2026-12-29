@@ -1,0 +1,51 @@
+{{$fa:=eq .Language "fa"}}<section class="panel box stack bk-season">
+<h1>{{if $fa}}استودیوی فصل‌ها{{else}}Season studio{{end}}</h1>
+<p>{{if $fa}}پس از نصب افزونه‌های دلخواه، جلوهٔ کادر نوشتن، برف، شکوفه و برگ‌ریزان را از اینجا کنترل کنید. تنظیم کاهش حرکت دستگاه همیشه اولویت دارد.{{else}}Install the effects you want, then configure the idle composer, snow, blossoms and leaves here. Device motion preferences take priority.{{end}}</p>
+<button type="button" class="btn alt" data-bk-pause>{{if $fa}}توقف جلوه‌ها در این مرورگر{{else}}Pause effects on this browser{{end}}</button>
+{{if .View.admin}}<form method="post" class="stack" action="{{.Base}}">
+<input name="csrf" type="hidden" value="{{.CSRF}}"><input name="revision" type="hidden" value="{{.Revision}}"><input name="version" type="hidden" value="{{.View.version}}">
+<div class="bk-selections"><label>{{if $fa}}کادر نوشتن{{else}}Idle composer{{end}}<select name="scene">
+<option value="auto" {{if eq .View.scene "auto"}}selected{{end}}>{{if $fa}}خودکار با تقویم شمسی{{else}}Persian seasons{{end}}</option>
+<option value="off" {{if eq .View.scene "off"}}selected{{end}}>{{if $fa}}خاموش{{else}}Off{{end}}</option>
+<option value="pitch" {{if eq .View.scene "pitch"}}selected{{end}}>{{if $fa}}زمین فوتبال{{else}}Football pitch{{end}}</option>
+<option value="ice" {{if eq .View.scene "ice"}}selected{{end}}>{{if $fa}}دریاچهٔ یخ‌زده{{else}}Frozen lake{{end}}</option>
+<option value="haftsin" {{if eq .View.scene "haftsin"}}selected{{end}}>{{if $fa}}سفرهٔ هفت‌سین{{else}}Haft-sin{{end}}</option>
+<option value="yalda" {{if eq .View.scene "yalda"}}selected{{end}}>{{if $fa}}شب یلدا{{else}}Yalda night{{end}}</option>
+<option value="night" {{if eq .View.scene "night"}}selected{{end}}>{{if $fa}}آسمان شب{{else}}Night sky{{end}}</option>
+</select></label><label>{{if $fa}}بارش صفحه{{else}}Page effects{{end}}<select name="weather">
+<option value="auto" {{if eq .View.weather "auto"}}selected{{end}}>{{if $fa}}خودکار با تقویم شمسی{{else}}Persian seasons{{end}}</option>
+<option value="off" {{if eq .View.weather "off"}}selected{{end}}>{{if $fa}}خاموش{{else}}Off{{end}}</option>
+<option value="snow" {{if eq .View.weather "snow"}}selected{{end}}>{{if $fa}}برف{{else}}Snow{{end}}</option>
+<option value="blossoms" {{if eq .View.weather "blossoms"}}selected{{end}}>{{if $fa}}شکوفه{{else}}Cherry petals{{end}}</option>
+<option value="leaves" {{if eq .View.weather "leaves"}}selected{{end}}>{{if $fa}}برگ‌ریزان{{else}}Autumn leaves{{end}}</option>
+</select></label><label>{{if $fa}}زمان انتظار{{else}}Idle delay{{end}}<select name="delay">
+<option value="2" {{if eq .View.delay "2"}}selected{{end}}>{{if $fa}}2 ثانیه{{else}}2 seconds{{end}}</option>
+<option value="5" {{if eq .View.delay "5"}}selected{{end}}>{{if $fa}}5 ثانیه{{else}}5 seconds{{end}}</option>
+<option value="8" {{if eq .View.delay "8"}}selected{{end}}>{{if $fa}}8 ثانیه{{else}}8 seconds{{end}}</option>
+<option value="15" {{if eq .View.delay "15"}}selected{{end}}>{{if $fa}}15 ثانیه{{else}}15 seconds{{end}}</option>
+<option value="30" {{if eq .View.delay "30"}}selected{{end}}>{{if $fa}}30 ثانیه{{else}}30 seconds{{end}}</option>
+</select></label><label>{{if $fa}}شدت بارش{{else}}Intensity{{end}}<select name="amount">
+<option value="calm" {{if eq .View.amount "calm"}}selected{{end}}>{{if $fa}}ملایم{{else}}Gentle{{end}}</option>
+<option value="full" {{if eq .View.amount "full"}}selected{{end}}>{{if $fa}}پرتر{{else}}Full{{end}}</option>
+</select></label><label>{{if $fa}}منطقهٔ زمانی{{else}}Time zone{{end}}<select name="zone">
+<option value="Asia/Tehran" {{if eq .View.zone "Asia/Tehran"}}selected{{end}}>{{if $fa}}Asia/Tehran{{else}}Asia/Tehran{{end}}</option>
+<option value="Asia/Dubai" {{if eq .View.zone "Asia/Dubai"}}selected{{end}}>{{if $fa}}Asia/Dubai{{else}}Asia/Dubai{{end}}</option>
+<option value="Asia/Kabul" {{if eq .View.zone "Asia/Kabul"}}selected{{end}}>{{if $fa}}Asia/Kabul{{else}}Asia/Kabul{{end}}</option>
+<option value="Europe/London" {{if eq .View.zone "Europe/London"}}selected{{end}}>{{if $fa}}Europe/London{{else}}Europe/London{{end}}</option>
+<option value="America/New_York" {{if eq .View.zone "America/New_York"}}selected{{end}}>{{if $fa}}America/New_York{{else}}America/New_York{{end}}</option>
+<option value="UTC" {{if eq .View.zone "UTC"}}selected{{end}}>{{if $fa}}UTC{{else}}UTC{{end}}</option>
+</select></label></div><h2>{{if $fa}}بازهٔ ویژهٔ اختیاری{{else}}Optional override{{end}}</h2><p>{{if $fa}}بازهٔ میلادی بر تنظیم عادی اولویت دارد. برای حذف بازه، هر دو تاریخ را پاک کنید.{{else}}Both Gregorian dates are inclusive. Clear both dates to disable the override.{{end}}</p><div class="bk-selections"><label>{{if $fa}}از تاریخ{{else}}From{{end}}<input type="date" min="1900-01-01" max="9999-12-31" dir="ltr" name="start" value="{{.View.start}}"></label><label>{{if $fa}}تا تاریخ{{else}}Through{{end}}<input type="date" min="1900-01-01" max="9999-12-31" dir="ltr" name="finish" value="{{.View.finish}}"></label><label>{{if $fa}}صحنهٔ ویژه{{else}}Override scene{{end}}<select name="special">
+<option value="auto" {{if eq .View.special "auto"}}selected{{end}}>{{if $fa}}خودکار با تقویم شمسی{{else}}Persian seasons{{end}}</option>
+<option value="off" {{if eq .View.special "off"}}selected{{end}}>{{if $fa}}خاموش{{else}}Off{{end}}</option>
+<option value="pitch" {{if eq .View.special "pitch"}}selected{{end}}>{{if $fa}}زمین فوتبال{{else}}Football pitch{{end}}</option>
+<option value="ice" {{if eq .View.special "ice"}}selected{{end}}>{{if $fa}}دریاچهٔ یخ‌زده{{else}}Frozen lake{{end}}</option>
+<option value="haftsin" {{if eq .View.special "haftsin"}}selected{{end}}>{{if $fa}}سفرهٔ هفت‌سین{{else}}Haft-sin{{end}}</option>
+<option value="yalda" {{if eq .View.special "yalda"}}selected{{end}}>{{if $fa}}شب یلدا{{else}}Yalda night{{end}}</option>
+<option value="night" {{if eq .View.special "night"}}selected{{end}}>{{if $fa}}آسمان شب{{else}}Night sky{{end}}</option>
+</select></label><label>{{if $fa}}بارش ویژه{{else}}Override weather{{end}}<select name="shower">
+<option value="auto" {{if eq .View.shower "auto"}}selected{{end}}>{{if $fa}}خودکار با تقویم شمسی{{else}}Persian seasons{{end}}</option>
+<option value="off" {{if eq .View.shower "off"}}selected{{end}}>{{if $fa}}خاموش{{else}}Off{{end}}</option>
+<option value="snow" {{if eq .View.shower "snow"}}selected{{end}}>{{if $fa}}برف{{else}}Snow{{end}}</option>
+<option value="blossoms" {{if eq .View.shower "blossoms"}}selected{{end}}>{{if $fa}}شکوفه{{else}}Cherry petals{{end}}</option>
+<option value="leaves" {{if eq .View.shower "leaves"}}selected{{end}}>{{if $fa}}برگ‌ریزان{{else}}Autumn leaves{{end}}</option>
+</select></label></div><button class="btn" type="submit">{{if $fa}}ذخیرهٔ زمان‌بندی{{else}}Save schedule{{end}}</button></form>{{end}}</section>

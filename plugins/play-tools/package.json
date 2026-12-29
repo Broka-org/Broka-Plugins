@@ -1,0 +1,17 @@
+{
+  "ID": "play-tools",
+  "Kind": "plugin",
+  "Name": "نوار بازی و شکلک",
+  "English": "Games & emoticons toolbar",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "plugin.css",
+    "plugin.js"
+  ]
+}

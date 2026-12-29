@@ -1,0 +1,18 @@
+{
+  "ID": "arcade-four",
+  "Kind": "plugin",
+  "Name": "چهار در یک ردیف",
+  "English": "Four in a row",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "play-tools"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

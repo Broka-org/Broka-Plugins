@@ -1,0 +1,18 @@
+{
+  "ID": "arcade-pairs",
+  "Kind": "plugin",
+  "Name": "جفت‌یاب",
+  "English": "Memory pairs",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "play-tools"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

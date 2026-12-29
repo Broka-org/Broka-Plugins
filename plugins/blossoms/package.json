@@ -1,0 +1,18 @@
+{
+  "ID": "blossoms",
+  "Kind": "plugin",
+  "Name": "بارش شکوفه و برگ",
+  "English": "Blossoms and autumn leaves",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "season-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

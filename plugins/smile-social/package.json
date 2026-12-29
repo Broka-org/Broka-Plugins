@@ -1,0 +1,18 @@
+{
+  "ID": "smile-social",
+  "Kind": "plugin",
+  "Name": "شکلک‌های آبی اجتماعی",
+  "English": "Social blue smiles",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "play-tools"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

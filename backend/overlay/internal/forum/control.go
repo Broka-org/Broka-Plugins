@@ -71,9 +71,9 @@ func extensions(r *request) {
 		r.redirect("/admin?section=extensions")
 		return
 	}
-	r.data["DeskURL"] = "/extensions?tab=hub"
+	r.data["DeskURL"] = "/extensions?tab=packages"
 	r.library().Management(r.Context, r.data, r.URL.Query().Has("refresh"))
-	r.render("extensions", "Broka Hub")
+	r.render("extensions", "GitHub · Broka")
 }
 
 var symbols = func() []string {

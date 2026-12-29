@@ -1,0 +1,18 @@
+{
+  "ID": "smile-pixel",
+  "Kind": "plugin",
+  "Name": "شکلک‌های پیکسلی",
+  "English": "Pixel smiles",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "play-tools"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

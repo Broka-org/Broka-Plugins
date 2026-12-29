@@ -1,0 +1,19 @@
+{
+  "ID": "season-studio",
+  "Kind": "plugin",
+  "Name": "تقویم جلوه‌ها",
+  "English": "Season studio",
+  "Targets": [
+    "forum",
+    "blog",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "page.html",
+    "plugin.css",
+    "plugin.js",
+    "server.lua"
+  ]
+}

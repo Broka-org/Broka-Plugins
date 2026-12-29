@@ -203,7 +203,7 @@ func (a *App) Step(ctx context.Context) (bool, error) {
 	return true, err
 }
 
-// PackageTemplates supplies a pristine host template for the offline Hub validator.
+// PackageTemplates supplies a pristine host template for the offline release validator.
 func PackageTemplates() (*template.Template, error) {
 	return template.New("blog").Funcs(template.FuncMap{"T": platform.Display.T, "N": platform.Display.Number, "md": platform.Markdown, "list": func(v ...any) []any { return v }, "plus": func(n int64, d int64) int64 { return n + d }}).ParseFS(web.FS, "blog/*.html", "templates/display.html", "templates/identity.html", "templates/extension.html")
 }
