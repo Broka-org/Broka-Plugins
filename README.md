@@ -16,10 +16,10 @@ The publisher builds the native extension engine in a disposable copy of the SDK
 
 Install smile-gold, smile-social or smile-pixel for hand-drawn previews with Unicode output. The games arcade-four, arcade-pairs and arcade-orbit use the same play-tools toolbar. Share a Four in a Row move by inserting its B4 code into a draft. Only the user sends the message.
 
-Install composer-scenes, snowfall or blossoms. They depend on season-studio. Open /x/season-studio as administrator to configure the calendar, override dates, motion, weather and idle delay. Visitors can pause effects for their browser. [Operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-16.md).
+Install composer-scenes, snowfall or blossoms. They depend on season-studio. Open /x/season-studio as administrator to configure the calendar, override dates, motion, weather and idle delay. Visitors can pause effects for their browser. [Operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-17.md).
 
 ## Optional community packages
 
 Install arena with individual game-* packages or calls. Only administrators and delegates with games permission can enter prompts or host elimination brackets. Questions and rooms are empty until explicitly created. The engine is shared by the signed native extensions. Game plugins register their individual names and activate the associated server rules. A new native rule requires publishing an updated engine. Sites do not compile it.
 
-The science package includes KaTeX, its license, auto-render and WOFF2 fonts. Use fenced chart blocks with labels and values arrays for local bar and line charts. The incognito and recorder packages require topic approval from the staff desk. See the [operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-16.md).
+The science package includes KaTeX, its license, auto-render and WOFF2 fonts. Use fenced chart blocks with labels and values arrays for local bar and line charts. The incognito and recorder packages require topic approval from the staff desk. See the [operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-17.md).
