@@ -1,0 +1,17 @@
+{
+  "ID": "arena",
+  "Kind": "plugin",
+  "Name": "میدان بازی",
+  "English": "Game rooms",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "plugin.css",
+    "plugin.js"
+  ],
+  "Engine": true
+}

@@ -1,0 +1,17 @@
+{
+  "ID": "game-cards",
+  "Kind": "plugin",
+  "Name": "پاسور · کارت بالاتر",
+  "English": "High card",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

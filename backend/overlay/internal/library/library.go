@@ -1,4 +1,4 @@
-// Package library implements the shared Forum, Messenger and Blog media policy.
+// Package library implements the shared Broka and Messenger media policy.
 package library
 
 import (
@@ -28,20 +28,17 @@ import (
 
 type M = map[string]any
 type Panel struct {
-	Runtime     *Engine
-	Templates   *template.Template
-	Standalone  bool
-	DB          *pgxpool.Pool
-	Blog, Admin bool
-	UID         int64
-	Prefix      string
-	Config      M
+	Runtime    *Engine
+	Templates  *template.Template
+	Standalone bool
+	DB         *pgxpool.Pool
+	Admin      bool
+	UID        int64
+	Prefix     string
+	Config     M
 }
 
 func (p Panel) names() (string, string, string, string) {
-	if p.Blog {
-		return "blog_settings", "blog_addons", "blog_recordings", "blog_audit"
-	}
 	return "config", "addons", "recordings", "audit"
 }
 func Enabled(c M, id string) bool {
@@ -60,9 +57,8 @@ func (p Panel) Load(ctx context.Context, d M) *template.Template {
 	t := p.attach(ctx, d)
 	d["HasPlayer"] = Enabled(p.Config, "player")
 
-	d["BlogSide"] = p.Blog
 	d["P"] = p.Prefix
-	if !p.Blog && p.UID != 0 && p.Policy("lab", "showLab", nil, true) {
+	if p.UID != 0 && p.Policy("lab", "showLab", nil, true) {
 		if u, e := url.Parse(os.Getenv("BROKA_LAB_URL")); e == nil && exchange.SafeURL(u.String()) && (u.Path == "" || u.Path == "/") {
 			d["LabURL"] = u.String()
 			d["LabSync"] = len(os.Getenv("BROKA_LAB_SYNC_KEY")) >= 32
@@ -147,10 +143,6 @@ var uuid = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 
 func (p Panel) visibility() string {
 	people, policy := "users", `NOT u.banned AND u.listed AND NOT u.private_profile AND (NOT u.profile_members OR $1>0) AND NOT EXISTS(SELECT FROM relations WHERE kind='ignore' AND ((uid=$1 AND other=u.id) OR (uid=u.id AND other=$1)))`
-	if p.Blog {
-		people = "blog_people"
-		policy = "NOT u.disabled"
-	}
 	_, _, records, _ := p.names()
 	return " FROM " + records + " a JOIN " + people + " u ON u.id=a.owner WHERE (a.owner=$1 OR ((" + policy + ") AND (a.audience='public' OR (a.audience='members' AND $1>0)))) AND (a.backend<>'link' OR $3) AND "
 }
@@ -313,6 +305,12 @@ func (p Panel) Change(ctx context.Context, r *http.Request) int {
 		} else {
 			if err != nil {
 				return 422
+			}
+			must(tx.QueryRow(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", p.UID).Scan(new(int64)))
+			var allowed bool
+			must(tx.QueryRow(ctx, "SELECT allowed_file($1,$2,$3)", p.UID, strings.TrimPrefix(strings.ToLower(path.Ext(h.Filename)), "."), h.Size).Scan(&allowed))
+			if !allowed {
+				return 413
 			}
 			mime = formats[strings.ToLower(path.Ext(h.Filename))]
 			max := int64(p.Config["media_mb"].(int32)) << 20

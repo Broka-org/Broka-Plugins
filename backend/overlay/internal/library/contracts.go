@@ -12,7 +12,6 @@ var approvedReads = map[string]string{
 	"memberships/offers":   "6235ef4265a59bbe37a2a835d32a10ba3aa3af77e6c69cd093d059535353911a",
 	"polls/results":        "8503c5bfd520a4a813069c65521a9c98f6a3a9aa19b5ae04a5378c112012617a",
 	"reactions/picker":     "f2a01a4092a5829409455851025927c7152131d5e3125a54eed2283003628d9a",
-	"related/articles":     "a8cb7bd6400bcd195f6e0f15174d267abecc25a0097c1179349bcd6e76b848bd",
 	"related/topics":       "a920922ba43ad31dc93661ee6f37f8d0e53fce6f00513fefd985390dc29802de",
 	"resources/catalog":    "7c9f4cdcdc6a45787b38a87e4a5a42babf4469627fc46f6c74dea3984e1182d9",
 	"resources/releases":   "1dda560bc483f91dddf64b5a3d8d6841746c1800573fbd9e9216a331bb4aee04",

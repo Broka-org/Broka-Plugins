@@ -31,8 +31,6 @@ func (r *request) checkPackage() {
 		r.requirePackage("activity")
 	case "GET /rooms", "POST /rooms", "GET /messages", "POST /messages", "GET /chat", "POST /chat":
 		r.requirePackage("messenger")
-	case "POST /api/v1/telegram":
-		r.requirePackage("telegram")
 	case "POST /t/{id}/action":
 		switch r.PostForm.Get("action") {
 		case "vote":
@@ -54,10 +52,6 @@ func (r *request) checkPackage() {
 			}
 		case "channel":
 			r.requirePackage("messenger")
-		case "services":
-			if !r.has("bridge") {
-				missing()
-			}
 		case "team":
 			if r.PostForm.Get("price") != "" {
 				r.requirePackage("memberships")

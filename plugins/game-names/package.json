@@ -1,0 +1,17 @@
+{
+  "ID": "game-names",
+  "Kind": "plugin",
+  "Name": "اسم فامیل",
+  "English": "Categories",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

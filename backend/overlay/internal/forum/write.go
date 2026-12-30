@@ -135,6 +135,9 @@ func (r *request) getTopic(id int64) M {
 }
 func closed(v any) bool { d, ok := v.(time.Time); return ok && d.Before(time.Now()) }
 func (r *request) open(t M) {
+	if r.kicked(t["id"].(int64)) {
+		denied()
+	}
 	if r.level < 2 && (t["locked"].(bool) || closed(t["closes"]) || !r.openIDs[t["cid"].(int64)]) {
 		denied()
 	}
@@ -196,6 +199,17 @@ func (r *request) publish(tid int64, d draft) int64 {
 	var first []byte
 	if len(d.pictures) > 0 {
 		first = d.pictures[0]
+		r.id("SELECT id FROM users WHERE id=$1 FOR UPDATE", r.uid)
+		rules := r.rules()
+		used := r.id("SELECT upload_used($1)", r.uid)
+		for i, pic := range d.pictures {
+			if r.MultipartForm == nil || i >= len(r.MultipartForm.File["picture"]) {
+				invalid()
+			}
+			h := r.MultipartForm.File["picture"][i]
+			r.checkUpload(h.Filename, max(h.Size, int64(len(pic))), used, rules)
+			used += int64(len(pic))
+		}
 	}
 	// Keep the row lock short. Insert, increment and auto-watch in one trip.
 	row := r.one(`WITH posted AS (

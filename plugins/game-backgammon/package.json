@@ -1,0 +1,17 @@
+{
+  "ID": "game-backgammon",
+  "Kind": "plugin",
+  "Name": "تخته نرد",
+  "English": "Backgammon",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

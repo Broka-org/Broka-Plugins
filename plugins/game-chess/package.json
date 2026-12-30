@@ -1,0 +1,17 @@
+{
+  "ID": "game-chess",
+  "Kind": "plugin",
+  "Name": "شطرنج",
+  "English": "Chess",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

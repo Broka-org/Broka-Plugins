@@ -5,10 +5,9 @@
   "English": "Games & emoticons toolbar",
   "Targets": [
     "forum",
-    "blog",
     "messenger"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [],
   "Files": [
     "plugin.css",

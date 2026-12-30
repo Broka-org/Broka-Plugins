@@ -5,10 +5,9 @@
   "English": "Season studio",
   "Targets": [
     "forum",
-    "blog",
     "messenger"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [],
   "Files": [
     "page.html",

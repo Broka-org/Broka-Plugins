@@ -1,7 +1,7 @@
 // A decorative canvas lives above an idle, empty field. It never receives input.
 (() => {
  const seasons=window.BrokaSeasons||={effects:{}}
- seasons.scene=({scene,delay})=>{
+ seasons.scene=({scene,delay,title})=>{
   const clean=[]
   const fields=document.querySelectorAll('textarea[name=comment],textarea[name=body],textarea[data-body],textarea[data-plain]')
   for(const field of fields){
@@ -40,7 +40,47 @@
     const triangle=(x,y,r,k,col)=>{
      c.fillStyle=col;c.beginPath();c.moveTo(x-r,y);c.lineTo(x,y-k);c.lineTo(x+r,y);c.fill()
     }
-    if(scene==='pitch'){
+    if(['bonfire','fire','harvest','water','garden','rose','dawn','snowpeak'].includes(scene)){
+     const fire=['fire','bonfire'].includes(scene),water=scene==='water',frost=scene==='snowpeak'
+     const gold=scene==='harvest',rose=scene==='rose'
+     const ground=h*.77
+     sky(fire?'#1a143a':water?'#09527e':gold?'#9c452a':rose?'#673055':'#214879',fire?'#a64232':water?'#65d6dc':gold?'#ffd18d':'#f9bca6')
+     if(fire||frost)stars()
+     if(!fire)oval(w*.77,h*.4+Math.sin(t)*3,h*.17,h*.17,'#ffe8b7')
+     for(let i=0;i<7;i++){
+      const n=i*w/6,H=h*(.24+.19*Math.sin(i*8)**2)
+      triangle(n,ground+3,w*.24,H,fire?'#352335':frost?'#6994bd':'#456761')
+      if(frost)triangle(n,ground-H*.68,w*.075,H*.32,'#ecfaff')
+     }
+     rect(0,ground,w,h,fire?'#211e35':water?'#1276a1':frost?'#c7e9fd':gold?'#b17628':'#245545')
+     if(fire){
+      const count=scene==='bonfire'?3:1
+      for(let j=1;j<=count;j++){
+       const x=w*j/(1+count),y=ground+h*.09
+       const light=c.createRadialGradient(x,y-16,0,x,y-16,54);light.addColorStop(0,'#ffb222a6');light.addColorStop(1,'#ff770000')
+       rect(x-54,y-70,108,108,light)
+       for(let i=0;i<11;i++){
+        const f=(t*1.1+i*.122)%1
+        oval(x+Math.sin(t*5+i)*9*(1-f),y-f*h*.37,9*(1-f),15*(1-f),i%2?'#ff8b25':'#ffdf55')
+        oval(x+Math.sin(t+i)*13,y-f*h*.55,1,1,'#ffe580')
+       }
+       path([x-19,y+6,x+19,y-2],'#663925',6);path([x+19,y+7,x-18,y-2],'#a35428',5)
+      }
+     }else if(water){
+      for(let i=0;i<55;i++){
+       const u=(t*.63+i*.041)%1
+       oval((w*.5+(u-.5)*w*1.25+i*5)%w,ground-(4*u*(1-u))*h*(.2+.22*Math.sin(i)**2),2,3,'#b3ffff')
+       path([i*w/53,ground+8+(i%6)*5,i*w/53+12+4*Math.sin(t+i),ground+8+(i%6)*5],'#ace5f6',1)
+      }
+     }else if(!frost&&scene!=='dawn'){
+      for(let i=0;i<w/9;i++){
+       const x=i*9,y=h-i%5*4,k=12+Math.sin(i*47)**2*h*.21,dx=Math.sin(t*2+i*.15)*4
+       path([x,y,x+dx,y-k],gold?'#ffe383':'#8aca70',1.8)
+       if(gold){for(let j=0;j<4;j++)oval(x+dx+(j%2?2:-2),y-k-j*3,2,4,'#ffd77c')}
+       else{for(let j=0;j<5;j++)oval(x+dx+Math.cos(j*1.26)*4,y-k+Math.sin(j*1.26)*4,3.8,3.8,rose?'#ff97bb':i%3?'#fb5541':'#fff9de');oval(x+dx,y-k,2,2,'#432635')}
+      }
+     }
+    }else if(scene==='pitch'){
      rect(0,0,w,h,'#146e51')
      for(let i=0;i<12;i+=2)rect(i*w/12,0,w/12,h,'#1b7c55')
      const white='#e9ffd7bc',r=Math.min(h*.135,w*.07)
@@ -137,6 +177,7 @@
      }
      c.restore()
     }
+    if(title&&h>55){c.font='bold 14px sans-serif';c.textAlign='center';const width=c.measureText(title).width+26;rect((w-width)/2,7,width,26,'#101834bb');c.fillStyle='#fff';c.fillText(title,w/2,25)}
    }
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;arm()})
    const ro=new ResizeObserver(resize)

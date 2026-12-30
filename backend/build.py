@@ -38,7 +38,7 @@ def main():
         subprocess.run(["go", "run", "-mod=readonly", "./cmd/broka-sign",
                         "-mode", "check", "-packages", str(catalog)],
                        cwd=work, env=env, check=True)
-        for product, command in (("forum", "broka"), ("blog", "blog")):
+        for product, command in (("forum", "broka"),):
             subprocess.run(["go", "vet", "-mod=readonly", "./cmd/" + command],
                            cwd=work, env=env, check=True)
             subprocess.run(["go", "build", "-mod=readonly", "-buildvcs=false", "-trimpath",

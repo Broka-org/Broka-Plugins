@@ -3,10 +3,9 @@
   "Kind": "plugin",
   "Name": "دفترچهٔ شخصی",
   "English": "Personal notebook",
-  "Revision": 1,
+  "Revision": 2,
   "Targets": [
-    "forum",
-    "blog"
+    "forum"
   ],
   "Requires": [],
   "Files": [

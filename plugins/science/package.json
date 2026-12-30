@@ -1,0 +1,36 @@
+{
+  "ID": "science",
+  "Kind": "plugin",
+  "Name": "فرمول و نمودار",
+  "English": "Math and charts",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "katex_ams-regular.woff2",
+    "katex_caligraphic-bold.woff2",
+    "katex_caligraphic-regular.woff2",
+    "katex_fraktur-bold.woff2",
+    "katex_fraktur-regular.woff2",
+    "katex_main-bold.woff2",
+    "katex_main-bolditalic.woff2",
+    "katex_main-italic.woff2",
+    "katex_main-regular.woff2",
+    "katex_math-bolditalic.woff2",
+    "katex_math-italic.woff2",
+    "katex_sansserif-bold.woff2",
+    "katex_sansserif-italic.woff2",
+    "katex_sansserif-regular.woff2",
+    "katex_script-regular.woff2",
+    "katex_size1-regular.woff2",
+    "katex_size2-regular.woff2",
+    "katex_size3-regular.woff2",
+    "katex_size4-regular.woff2",
+    "katex_typewriter-regular.woff2",
+    "license.txt",
+    "plugin.css",
+    "plugin.js"
+  ]
+}

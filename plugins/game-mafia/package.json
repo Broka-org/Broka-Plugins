@@ -1,0 +1,17 @@
+{
+  "ID": "game-mafia",
+  "Kind": "plugin",
+  "Name": "مافیا",
+  "English": "Mafia",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

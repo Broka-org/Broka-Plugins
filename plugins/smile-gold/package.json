@@ -5,10 +5,9 @@
   "English": "Golden IM smiles",
   "Targets": [
     "forum",
-    "blog",
     "messenger"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [
     "play-tools"
   ],

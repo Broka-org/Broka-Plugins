@@ -10,11 +10,18 @@ import (
 
 // Only browser navigation crosses origins. Do not copy credentials, message
 // text, tokens or arbitrary query strings to the Messenger origin.
-func messengerLink(r *request) {
-	r.requirePackage("messenger")
+func (r *request) messengerOrigin() *url.URL {
 	base := strings.TrimRight(os.Getenv("BROKA_MESSENGER_URL"), "/")
 	u, e := url.Parse(base)
 	if e != nil || !exchange.SafeURL(base) || u.Path != "" || base == r.Base || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return nil
+	}
+	return u
+}
+func messengerLink(r *request) {
+	r.requirePackage("messenger")
+	u := r.messengerOrigin()
+	if u == nil {
 		missing()
 	}
 	u.Path = r.URL.Path

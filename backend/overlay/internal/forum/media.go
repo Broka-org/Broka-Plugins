@@ -94,6 +94,8 @@ func resourceAction(r *request) {
 		} else if !utf8.Valid(b) || bytes.IndexByte(b, 0) >= 0 || !strings.HasSuffix(strings.ToLower(h.Filename), ".txt") {
 			invalid()
 		}
+		r.id("SELECT id FROM users WHERE id=$1 FOR UPDATE", r.uid)
+		r.checkUpload("release."+ext, h.Size, r.id("SELECT upload_used($1)", r.uid), r.rules())
 		version, notes := r.val("version", 1, 40), r.val("notes", 2, 800)
 		r.filterText(version + " " + notes)
 		rid := r.id("INSERT INTO resources(tid) VALUES($1) ON CONFLICT(tid) DO UPDATE SET tid=excluded.tid RETURNING id", tid)

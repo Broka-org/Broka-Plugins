@@ -49,9 +49,6 @@ type reader interface {
 }
 
 func (p Panel) product() string {
-	if p.Blog {
-		return "blog"
-	}
 	if p.Standalone {
 		return "messenger"
 	}
@@ -59,7 +56,7 @@ func (p Panel) product() string {
 }
 func (p Panel) read(ctx context.Context, db reader) (map[string]entry, error) {
 	_, table, _, _ := p.names()
-	rows, e := db.Query(ctx, "SELECT id,version,digest,payload,receipt FROM "+table)
+	rows, e := db.Query(ctx, "SELECT id,version,digest,payload,receipt FROM "+table+" WHERE NOT disabled")
 	if e != nil {
 		return nil, e
 	}
@@ -428,10 +425,28 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 			history[name] = pin{v.Revision, v.SHA256}
 			installed[name] = v
 			changes = append(changes, name)
-			_, e = tx.Exec(ctx, "INSERT INTO "+addons+"(id,version,digest,payload,receipt) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET version=excluded.version,digest=excluded.digest,payload=excluded.payload,receipt=excluded.receipt", name, v.Revision, v.SHA256, v.raw, receipt)
+			_, e = tx.Exec(ctx, "INSERT INTO "+addons+"(id,version,digest,payload,receipt) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET disabled=false,version=excluded.version,digest=excluded.digest,payload=excluded.payload,receipt=excluded.receipt", name, v.Revision, v.SHA256, v.raw, receipt)
 			must(e)
 		}
-	case "remove":
+	case "enable":
+		if p.Standalone {
+			return 403
+		}
+		tag, err := tx.Exec(ctx, "UPDATE "+addons+" SET disabled=false WHERE id=$1 AND disabled", id)
+		must(err)
+		if tag.RowsAffected() != 1 {
+			return 409
+		}
+		installed, e = p.read(ctx, tx)
+		must(e)
+		if _, ok := installed[id]; !ok {
+			return 409
+		}
+		changes = append(changes, id)
+	case "disable", "remove":
+		if action == "disable" && p.Standalone {
+			return 403
+		}
 		if p.Standalone {
 			if v, ok := installed[id]; !ok || !v.Supports("messenger") {
 				return 403
@@ -442,12 +457,16 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 				return 409
 			}
 		}
-		tag, err := tx.Exec(ctx, "DELETE FROM "+addons+" WHERE id=$1", id)
+		sql := "DELETE FROM " + addons + " WHERE id=$1"
+		if action == "disable" {
+			sql = "UPDATE " + addons + " SET disabled=true WHERE id=$1 AND NOT disabled"
+		}
+		tag, err := tx.Exec(ctx, sql, id)
 		must(err)
 		if tag.RowsAffected() != 1 {
 			return 404
 		}
-		if !p.Blog && id == "push" {
+		if id == "push" {
 			_, e = tx.Exec(ctx, "DELETE FROM push_queue")
 			must(e)
 		}
@@ -458,9 +477,6 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 	}
 	if !p.Standalone {
 		table := "package_engine"
-		if p.Blog {
-			table = "blog_package_engine"
-		}
 		needed := false
 		for _, v := range installed {
 			if v.Engine {
@@ -469,7 +485,9 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 			}
 		}
 		if !needed {
-			_, e = tx.Exec(ctx, "DELETE FROM "+table)
+			_, e = tx.Exec(ctx, "UPDATE "+table+" SET sleeping=true")
+			must(e)
+			_, e = tx.Exec(ctx, "DELETE FROM "+table+" WHERE NOT EXISTS(SELECT FROM "+addons+" WHERE disabled)")
 			must(e)
 		} else {
 			for _, v := range todo {
@@ -478,6 +496,18 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 				}
 				artifact, _ := idx.Find(p.product() + "-engine")
 				tag, err := tx.Exec(ctx, "INSERT INTO "+table+"(version,digest,proof,artifact) VALUES($1,$2,$3,$4) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version,digest=excluded.digest,proof=excluded.proof,artifact=excluded.artifact WHERE "+table+".version<excluded.version OR ("+table+".version=excluded.version AND "+table+".digest=excluded.digest)", idx.Version, artifact.SHA256, receipt, v.engine)
+				must(err)
+				if tag.RowsAffected() != 1 {
+					return 409
+				}
+				break
+			}
+		}
+	}
+	if !p.Standalone {
+		for _, v := range installed {
+			if v.Engine {
+				tag, err := tx.Exec(ctx, "UPDATE package_engine SET sleeping=false WHERE version>=16")
 				must(err)
 				if tag.RowsAffected() != 1 {
 					return 409
@@ -519,9 +549,6 @@ func (p Panel) catalog(ctx context.Context, d M) {
 	}
 	if item, ok := x.Find(p.product() + "-engine"); ok && !p.Standalone {
 		table := "package_engine"
-		if p.Blog {
-			table = "blog_package_engine"
-		}
 		var digest string
 		err := p.DB.QueryRow(ctx, "SELECT digest FROM "+table).Scan(&digest)
 		if err == nil || errors.Is(err, pgx.ErrNoRows) {
@@ -580,13 +607,6 @@ func (p Panel) Rule(id, key string, limit int) int {
 		return limit
 	}
 	return int(v)
-}
-func (p Panel) Command(name string) string {
-	v, _ := p.rule("telegram", name).(string)
-	if !strings.HasPrefix(v, "/") || len(v) > 30 {
-		return "/" + name
-	}
-	return v
 }
 
 // ValidatePackages checks a complete product catalog without starting a server.

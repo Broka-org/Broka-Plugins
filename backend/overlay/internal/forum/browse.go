@@ -28,7 +28,7 @@ func topicList(r *request) []M {
 		sql += " AND " + strings.ReplaceAll(clause, "?", fmt.Sprintf("$%d", len(args)))
 	}
 	if r.uid > 0 && r.level < 2 {
-		sql += " AND NOT EXISTS(SELECT FROM relations WHERE uid=$2 AND other=t.uid AND kind='ignore')"
+		sql += " AND NOT EXISTS(SELECT FROM relations WHERE uid=$2 AND other=t.uid AND kind IN ('ignore','block'))"
 	}
 	if k := q.Get("kind"); k != "" {
 		add("t.kind=?", allowed(k, []string{"discussion", "question", "suggestion", "article"}))
@@ -160,7 +160,7 @@ func leaders(r *request, limit, offset int64, q string) []M {
 	return r.rows(`WITH scores AS (
  SELECT p.uid,sum(1+CASE WHEN t.answer=p.id THEN 10 ELSE 0 END+(SELECT count(*) FROM likes WHERE pid=p.id)*2)::bigint AS score
  FROM posts p JOIN topics t ON t.id=p.tid JOIN categories c ON c.id=t.cid WHERE NOT p.hidden AND NOT t.hidden AND c.id=ANY($1::bigint[]) GROUP BY p.uid)
- SELECT u.id,u.name,u.avatar,u.role,u.bio,coalesce(s.score,0) AS score FROM users u LEFT JOIN scores s ON s.uid=u.id WHERE NOT u.banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $5>0) AND NOT EXISTS(SELECT FROM relations WHERE kind='ignore' AND ((uid=u.id AND other=$5) OR (uid=$5 AND other=u.id))) AND norm(u.name) LIKE '%'||norm($2)||'%' ORDER BY score DESC,u.id LIMIT $3 OFFSET $4`, r.scope, q, limit, offset, r.uid)
+ SELECT u.id,u.name,u.avatar,u.role,u.bio,coalesce(s.score,0) AS score FROM users u LEFT JOIN scores s ON s.uid=u.id WHERE NOT u.banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $5>0) AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=u.id AND other=$5) OR (uid=$5 AND other=u.id))) AND norm(u.name) LIKE '%'||norm($2)||'%' ORDER BY score DESC,u.id LIMIT $3 OFFSET $4`, r.scope, q, limit, offset, r.uid)
 }
 func categories(r *request) {
 	r.data["Items"] = r.rows(`SELECT c.*,count(t.id) AS n,coalesce(sum(t.replies),0) AS replies FROM categories c LEFT JOIN topics t ON t.cid=c.id AND NOT t.hidden WHERE c.id=ANY($1::bigint[]) GROUP BY c.id ORDER BY c.position,c.id`, r.scope)
@@ -173,7 +173,7 @@ func members(r *request) {
 	var v []M
 	if r.MessengerOnly {
 		r.require()
-		v = r.rows("SELECT id,name,avatar,role FROM users WHERE NOT banned AND listed AND directory AND NOT private_profile AND NOT EXISTS(SELECT FROM relations WHERE kind='ignore' AND ((uid=users.id AND other=$3) OR (uid=$3 AND other=users.id))) AND norm(name) LIKE '%'||norm($1)||'%' ORDER BY name,id LIMIT 25 OFFSET $2", r.URL.Query().Get("q"), (page(r)-1)*24, r.uid)
+		v = r.rows("SELECT id,name,avatar,role FROM users WHERE NOT banned AND listed AND directory AND NOT private_profile AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=users.id AND other=$3) OR (uid=$3 AND other=users.id))) AND norm(name) LIKE '%'||norm($1)||'%' ORDER BY name,id LIMIT 25 OFFSET $2", r.URL.Query().Get("q"), (page(r)-1)*24, r.uid)
 	} else {
 		v = leaders(r, 25, (page(r)-1)*24, r.URL.Query().Get("q"))
 	}
@@ -186,8 +186,9 @@ func profile(r *request) {
 		r.require()
 	}
 	id := r.pathID()
-	r.data["Profile"] = r.one("SELECT id,name,avatar,bio,website,signature,role,joined,activity_visible,allow_dm AND (NOT contacts_only OR EXISTS(SELECT FROM relations WHERE uid=$1 AND other=$3 AND kind='follow')) AND pass IS NOT NULL AS mailbox,coalesce((SELECT kind FROM relations WHERE uid=$3 AND other=$1),'') AS relation FROM users WHERE id=$1 AND NOT banned AND ((listed AND NOT private_profile AND (NOT profile_members OR $3>0) AND NOT EXISTS(SELECT FROM relations WHERE kind='ignore' AND ((uid=$1 AND other=$3) OR (uid=$3 AND other=$1)))) OR $2 OR id=$3)", id, r.level == 2, r.uid)
+	r.data["Profile"] = r.one("SELECT id,name,avatar,bio,website,signature,role,joined,activity_visible,allow_dm AND (NOT contacts_only OR EXISTS(SELECT FROM relations WHERE uid=$1 AND other=$3 AND kind='follow')) AND pass IS NOT NULL AS mailbox,coalesce((SELECT kind FROM relations WHERE uid=$3 AND other=$1),'') AS relation FROM users WHERE id=$1 AND NOT banned AND ((listed AND NOT private_profile AND (NOT profile_members OR $3>0) AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=$1 AND other=$3) OR (uid=$3 AND other=$1)))) OR $2 OR id=$3)", id, r.level == 2, r.uid)
 	r.data["Track"] = r.library().Track(r.Context, id)
+	r.wall(id)
 	if r.MessengerOnly || (r.uid != id && r.data["Profile"].(M)["activity_visible"] != true) {
 		r.render("profile", r.data["Profile"].(M)["name"].(string))
 		return
@@ -217,9 +218,10 @@ func thread(r *request) {
 	id := r.pathID()
 	t := r.one("SELECT "+topicCols+`,t.poll,(SELECT id FROM resources WHERE tid=t.id) AS resource,EXISTS(SELECT FROM bookmarks WHERE uid=$3 AND tid=t.id) AS saved,EXISTS(SELECT FROM watches WHERE uid=$3 AND tid=t.id) AS watching`+joins+"WHERE"+visible+"AND t.id=$2", r.scope, id, r.uid)
 	r.data["Topic"] = t
+	r.topicExtras(id)
 	r.data["CatID"] = t["cid"]
 	r.data["Index"] = r.public[t["cid"].(int64)]
-	r.data["CanWrite"] = r.uid > 0 && (r.level == 2 || (!t["locked"].(bool) && !closed(t["closes"]) && r.openIDs[t["cid"].(int64)] && !r.data["Config"].(M)["readonly"].(bool)))
+	r.data["CanWrite"] = !r.kicked(id) && r.uid > 0 && (r.level == 2 || (!t["locked"].(bool) && !closed(t["closes"]) && r.openIDs[t["cid"].(int64)] && !r.data["Config"].(M)["readonly"].(bool)))
 	order := "root DESC,p.created,p.id"
 	if r.URL.Query().Get("sort") == "rating" && t["kind"] == "question" {
 		order = "root DESC,p.score DESC,p.created,p.id"
@@ -228,7 +230,7 @@ func thread(r *request) {
 	list := r.rows(`SELECT p.id,p.uid,p.root,p.body,p.score,
  coalesce((SELECT reaction FROM likes WHERE uid=$2 AND pid=p.id),'') AS reaction,
  coalesce((SELECT weight FROM ratings WHERE uid=$2 AND pid=p.id),0) AS rating,
- EXISTS(SELECT FROM relations WHERE uid=$2 AND other=p.uid AND kind='ignore') AS ignored,
+ EXISTS(SELECT FROM relations WHERE uid=$2 AND other=p.uid AND kind IN ('ignore','block')) AS ignored,
  u.signature,ARRAY(SELECT id FROM media WHERE pid=p.id ORDER BY id) AS media,(p.picture IS NOT NULL OR p.object_key IS NOT NULL) AS image,p.created,p.edited,u.name,u.role,u.avatar,(SELECT count(*) FROM likes WHERE pid=p.id) AS likes,EXISTS(SELECT FROM likes WHERE pid=p.id AND uid=$2) AS liked FROM posts p JOIN users u ON u.id=p.uid WHERE tid=$1 AND NOT p.hidden ORDER BY `+order+` LIMIT 26 OFFSET $3`, id, r.uid, (page(r)-1)*25)
 	if len(list) == 0 {
 		missing()

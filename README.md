@@ -1,6 +1,6 @@
 # Broka Plugins · افزونه‌های بروکا
 
-منطق افزونه‌های بومی فروم و بلاگ در پوشهٔ backend نگهداری می‌شود. نصب روی سرور از طریق بروکاور یا پیشخوان خود سرویس انجام می‌شود. کاربران سایت برای نصب افزونه به Go نیاز ندارند.
+منطق افزونه‌های بومی بروکا در پوشهٔ backend نگهداری می‌شود. نصب روی سرور از طریق بروکاور یا پیشخوان خود سرویس انجام می‌شود. کاربران سایت برای نصب افزونه به Go نیاز ندارند.
 
 ## Publisher workflow
 
@@ -10,10 +10,16 @@ Use the [Broka SDK](https://github.com/Broka-org/Broka) at the commit in `SDK.lo
 python3 backend/build.py --sdk ../broka --out bin
 ```
 
-The publisher builds the two product engines in a disposable copy of the SDK. The overlay contains the product controllers, optional jobs, database query contracts and the inherited-socket entrypoints. A site's main executable remains unchanged. Update the plugin revision when changing a bundle. Update the signed channel version whenever an engine changes. Review all code before signing. Native engines are trusted with product credentials. The [runtime contract](https://github.com/Broka-org/Broka/blob/main/docs/runtime.md) describes the restricted Lua alternative. Only signed releases should be distributed through [Broka Packages](https://github.com/Broka-org/Broka-Packages).
+The publisher builds the native extension engine in a disposable copy of the SDK. The overlay contains the product controllers, optional jobs, database query contracts and the inherited-socket entrypoints. A site's main executable remains unchanged. Update the plugin revision when changing a bundle. Update the signed channel version whenever an engine changes. Review all code before signing. Native engines are trusted with product credentials. The [runtime contract](https://github.com/Broka-org/Broka/blob/main/docs/runtime.md) describes the restricted Lua alternative. Only signed releases should be distributed through [Broka Packages](https://github.com/Broka-org/Broka-Packages).
 
 ## Optional play and calendar bundles
 
 Install smile-gold, smile-social or smile-pixel for hand-drawn previews with Unicode output. The games arcade-four, arcade-pairs and arcade-orbit use the same play-tools toolbar. Share a Four in a Row move by inserting its B4 code into a draft. Only the user sends the message.
 
-Install composer-scenes, snowfall or blossoms. They depend on season-studio. Open /x/season-studio as administrator to configure the calendar, override dates, motion, weather and idle delay. Visitors can pause effects for their browser. [Operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-15.md).
+Install composer-scenes, snowfall or blossoms. They depend on season-studio. Open /x/season-studio as administrator to configure the calendar, override dates, motion, weather and idle delay. Visitors can pause effects for their browser. [Operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-16.md).
+
+## Optional community packages
+
+Install arena with individual game-* packages or calls. Only administrators and delegates with games permission can enter prompts or host elimination brackets. Questions and rooms are empty until explicitly created. The engine is shared by the signed native extensions. Game plugins register their individual names and activate the associated server rules. A new native rule requires publishing an updated engine. Sites do not compile it.
+
+The science package includes KaTeX, its license, auto-render and WOFF2 fonts. Use fenced chart blocks with labels and values arrays for local bar and line charts. The incognito and recorder packages require topic approval from the staff desk. See the [operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-16.md).

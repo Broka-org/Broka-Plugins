@@ -105,9 +105,7 @@ func schema(r *request, t M, posts []M) M {
 func robots(r *request) {
 	r.w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	fmt.Fprintf(r.w, "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /messages\nDisallow: /account\nSitemap: %s/sitemap.xml\n", r.Base)
-	if r.BlogURL == r.Base+"/blog" {
-		fmt.Fprintf(r.w, "Sitemap: %s/sitemap.xml\n", r.BlogURL)
-	}
+
 }
 func sitemap(r *request) {
 	r.w.Header().Set("Content-Type", "application/xml; charset=utf-8")

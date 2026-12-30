@@ -1,7 +1,5 @@
 package forum
 
-import "strings"
-
 var icons = []string{"code-xml", "palette", "brain-circuit", "cpu", "gamepad-2", "briefcase-business", "coffee", "megaphone", "globe", "book-open", "music", "heart", "rocket", "messages-square"}
 var colors = []string{"blue", "violet", "teal", "orange", "pink", "yellow", "sky", "green"}
 
@@ -66,7 +64,6 @@ func admin(r *request) {
 		d["Reactions"] = r.rows("SELECT * FROM reactions ORDER BY code")
 	case "plugins":
 		r.adminOnly()
-		d["Plugins"] = r.rows(`SELECT i.*,count(d.id) FILTER(WHERE d.state='queued') AS pending,count(d.id) FILTER(WHERE d.state='failed') AS failed,count(d.id) FILTER(WHERE d.state='sent') AS sent FROM integrations i LEFT JOIN deliveries d ON d.plugin=i.name GROUP BY i.name ORDER BY i.name`)
 		d["Transfers"] = r.rows("SELECT source,kind,count(*) AS n FROM legacy GROUP BY source,kind ORDER BY source,kind")
 	default:
 		missing()
@@ -86,6 +83,7 @@ func manage(r *request) {
 		case "approve", "reject":
 			r.review(id, action == "approve")
 		case "warn":
+			r.target(id)
 			days := num(r.PostFormValue("days"))
 			points := num(r.PostFormValue("points"))
 			if days > 365 || points > 100 || id == r.uid {
@@ -150,6 +148,12 @@ func manage(r *request) {
 			case "config":
 				r.exec("UPDATE config SET signup=$1,readonly=$2,notice=$3", flag("signup"), flag("readonly"), r.val("notice", 0, 400))
 			case "user":
+				if !r.primary() && (r.PostFormValue("role") == "admin" || r.id("SELECT count(*) FROM users WHERE id=$1 AND role='admin'", id) > 0) {
+					denied()
+				}
+				if id == r.data["Config"].(M)["primary_admin"] {
+					denied()
+				}
 				if id == r.uid {
 					denied()
 				}
@@ -157,6 +161,7 @@ func manage(r *request) {
 				if r.exec("UPDATE users SET role=$2,banned=$3 WHERE id=$1 AND ((role='bot')=($2='bot')) AND (pass IS NOT NULL OR $2 IN ('member','bot'))", id, role, flag("banned")) == 0 {
 					denied()
 				}
+				r.exec("DELETE FROM staff_rights WHERE uid=$1", id)
 				r.exec("DELETE FROM sessions WHERE uid=$1", id)
 				r.exec("DELETE FROM challenges WHERE uid=$1", id)
 			case "category":
@@ -175,14 +180,6 @@ func manage(r *request) {
 				if r.PostForm.Has("parent") {
 					r.setAccess(id)
 				}
-			case "plugin", "retry":
-				name := r.val("plugin", 1, 60)
-				if action == "plugin" {
-					r.exec("UPDATE integrations SET enabled=NOT enabled WHERE name=$1", name)
-				} else {
-					r.exec("UPDATE deliveries SET attempts=0,state='queued',due=now() WHERE plugin=$1 AND state='failed'", name)
-				}
-				action += " " + strings.TrimSpace(name)
 			default:
 				invalid()
 			}

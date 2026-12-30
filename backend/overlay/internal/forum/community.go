@@ -25,6 +25,9 @@ func (r *request) pending() bool {
 	if r.level == 2 {
 		return false
 	}
+	if r.data["Review"] == true {
+		return true
+	}
 	switch r.data["Config"].(M)["review_mode"] {
 	case "all":
 		return true
@@ -42,15 +45,9 @@ func (r *request) publishNotice(tid, pid, cid, author int64, body string, root, 
 	r.exec(`WITH mentioned AS (
  INSERT INTO notices(uid,actor,tid,kind)
  SELECT id,$2,$1,'mention' FROM users u WHERE lower(name)=ANY($3) AND mention_alerts AND NOT banned AND id<>$2
- AND NOT EXISTS(SELECT FROM relations WHERE uid=u.id AND other=$2 AND kind='ignore') RETURNING uid)
+ AND NOT EXISTS(SELECT FROM relations WHERE uid=u.id AND other=$2 AND kind IN ('ignore','block')) RETURNING uid)
  SELECT notify_page($4,0,statement_timestamp(),ARRAY(SELECT uid FROM mentioned))`, tid, author, names, pid)
-	if public && !bot {
-		event := "reply.created"
-		if root {
-			event = "topic.created"
-		}
-		r.exec("INSERT INTO deliveries(plugin,pid,event) SELECT name,$1,$2 FROM integrations WHERE enabled", pid, event)
-	}
+
 }
 
 func (r *request) review(pid int64, accept bool) {
@@ -132,9 +129,25 @@ func relation(r *request) {
 	if id == r.uid {
 		invalid()
 	}
+	if r.flag("remove") {
+		kind := allowed(r.PostFormValue("kind"), []string{"ignore", "block"})
+		r.exec("DELETE FROM relations WHERE uid=$1 AND other=$2 AND kind=$3", r.uid, id, kind)
+		r.redirect("/privacy")
+		return
+	}
 	r.id("SELECT id FROM users WHERE id=$1 AND listed AND NOT banned", id)
-	kind := allowed(r.PostFormValue("kind"), []string{"follow", "ignore"})
+	kind := allowed(r.PostFormValue("kind"), []string{"follow", "ignore", "block"})
 	r.tx(func() {
+		r.exec("SELECT pg_advisory_xact_lock(hashtextextended('pair:'||least($1::bigint,$2::bigint)::text||':'||greatest($1::bigint,$2::bigint)::text,0))", r.uid, id)
+		if kind != "follow" && r.one("SELECT role FROM users WHERE id=$1 FOR SHARE", id)["role"] == "admin" {
+			denied()
+		}
+		if kind == "follow" && r.id("SELECT count(*) FROM relations WHERE uid=$1 AND other=$2 AND kind='block'", id, r.uid) > 0 {
+			denied()
+		}
+		if kind == "block" {
+			r.exec("DELETE FROM relations WHERE uid=$1 AND other=$2 AND kind='follow'", id, r.uid)
+		}
 		if r.exec("DELETE FROM relations WHERE uid=$1 AND other=$2 AND kind=$3", r.uid, id, kind) == 0 {
 			r.exec("INSERT INTO relations VALUES($1,$2,$3) ON CONFLICT(uid,other) DO UPDATE SET kind=excluded.kind", r.uid, id, kind)
 		}

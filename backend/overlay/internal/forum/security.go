@@ -87,34 +87,16 @@ func challenge(r *request) {
 		return
 	}
 	r.limit("challenge", 7)
-	// Never hold a DB connection or an account lock during a peer request.
-	pending := r.one(`SELECT c.uid,c.sso_from::text AS sso_from,c.sso_grant AS authorized,
-        u.role,u.verified,u.sso_reverse,u.sso_grant,u.sso_sub,u.sso_peer
-        FROM challenges c JOIN users u ON u.id=c.uid WHERE c.token=$1 AND c.expires>now() AND NOT u.banned`, token)
-	uid := pending["uid"].(int64)
+	uid := r.id("SELECT uid FROM challenges WHERE token=$1 AND sso_from IS NULL AND expires>now()", token)
 	r.throttle("challenge:"+fmt.Sprint(uid), 12)
-	if pending["sso_from"] != nil && (pending["authorized"] != pending["sso_grant"] || !r.federation().Validate(r.Context, r.data["Config"].(M), pending, "")) {
-		denied()
-	}
 	var tok string
 	r.tx(func() {
 		r.id("SELECT id FROM users WHERE id=$1 AND NOT banned FOR UPDATE", uid)
-		record := r.one("DELETE FROM challenges WHERE token=$1 AND uid=$2 AND expires>now() RETURNING sso_from::text AS source,sso_grant", token, uid)
-		if record["source"] != pending["sso_from"] || record["sso_grant"] != pending["authorized"] {
+		if r.exec("DELETE FROM challenges WHERE token=$1 AND uid=$2 AND sso_from IS NULL AND expires>now()", token, uid) != 1 {
 			denied()
-		}
-		if record["source"] != nil {
-			if r.id(`SELECT count(*) FROM users u CROSS JOIN config c WHERE u.id=$1 AND u.role='member'
-             AND c.sso_enabled AND c.sso_reverse AND c.sso_peer=$2 AND u.sso_reverse AND u.sso_peer=$2
-             AND u.sso_grant=$3 AND (NOT c.sso_verified OR u.verified)`, uid, r.BlogURL, record["sso_grant"]) != 1 {
-				denied()
-			}
 		}
 		r.verifyFactor(uid, false)
 		tok = r.session(uid)
-		if record["source"] != nil {
-			r.markSSO(tok, record["source"].(string))
-		}
 	})
 	r.set("challenge", "", -1)
 	r.welcome(tok)
@@ -125,7 +107,7 @@ func securityPage(r *request) {
 	d["Sessions"] = r.rows("SELECT id,started,agent,token=$2 AS current FROM sessions WHERE uid=$1 AND expires>now() ORDER BY started DESC", r.uid, digest(r.cookie("session")))
 	d["SecurityLog"] = r.rows("SELECT kind,at,agent FROM security_events WHERE uid=$1 ORDER BY id DESC LIMIT 15", r.uid)
 	d["Security"] = r.one(`SELECT verified,EXISTS(SELECT FROM factors WHERE uid=$1 AND enabled) AS mfa,
- EXISTS(SELECT FROM identities WHERE uid=$1) AS connected,(SELECT count(*) FROM recovery_codes WHERE uid=$1) AS remaining FROM users WHERE id=$1`, r.uid)
+ (SELECT count(*) FROM recovery_codes WHERE uid=$1) AS remaining FROM users WHERE id=$1`, r.uid)
 	d["PushKey"] = r.PushPublic
 	if r.has("push") && r.PushPublic != "" {
 		d["PushEnabled"] = r.one("SELECT EXISTS(SELECT FROM devices d JOIN sessions s ON s.id=d.sid WHERE s.token=$1) AS active", digest(r.cookie("session")))["active"]
@@ -195,8 +177,6 @@ func securityAction(r *request) {
 			r.verifyFactor(r.uid, false)
 			r.exec("DELETE FROM recovery_codes WHERE uid=$1", r.uid)
 			r.exec("DELETE FROM factors WHERE uid=$1", r.uid)
-		case "unlink":
-			r.exec("DELETE FROM identities WHERE uid=$1", r.uid)
 		default:
 			invalid()
 		}

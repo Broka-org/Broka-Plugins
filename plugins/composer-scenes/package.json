@@ -5,10 +5,9 @@
   "English": "Idle composer scenes",
   "Targets": [
     "forum",
-    "blog",
     "messenger"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [
     "season-studio"
   ],

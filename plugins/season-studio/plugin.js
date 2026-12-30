@@ -12,11 +12,20 @@
   try{localStorage.setItem(key,paused?'pause':'on')}catch{}
   refresh()
  }
- function day(calendar){
+ function day(calendar,when=new Date()){
   const values={}
   const date=new Intl.DateTimeFormat('en-US',{timeZone:settings.zone,calendar,year:'numeric',month:'2-digit',day:'2-digit',numberingSystem:'latn'})
-  for(const part of date.formatToParts(new Date())) values[part.type]=part.value
+  for(const part of date.formatToParts(when)) values[part.type]=part.value
   return values
+ }
+ const festivals=[["nowruz", 101, "نوروز", "Nowruz", "haftsin"], ["hope", 106, "روز امید و زادروز زرتشت", "Day of Hope", "dawn"], ["nature", 113, "سیزده‌به‌در", "Nature Day", "garden"], ["farvardin", 119, "فروردینگان", "Farvardinegan", "garden"], ["ordibehesht", 203, "اردیبهشتگان", "Ordibeheshtegan", "fire"], ["midSpring", 215, "میدیوزرم، گاهنبار بهار", "Maidyozarem", "garden"], ["khordad", 306, "خردادگان", "Khordadegan", "water"], ["tir", 413, "تیرگان", "Tirgan", "water"], ["midSummer", 415, "میدیوشهم، گاهنبار تابستان", "Maidyoshem", "dawn"], ["mordad", 507, "امردادگان", "Amordadegan", "garden"], ["shahrivar", 604, "شهریورگان", "Shahrivargan", "fire"], ["harvest", 630, "پیتی‌شهیم، گاهنبار برداشت", "Paitishahem", "harvest"], ["mehr", 716, "مهرگان", "Mehregan", "harvest"], ["ayathrem", 730, "ایاثرم، گاهنبار پاییز", "Ayathrem", "harvest"], ["aban", 810, "آبانگان", "Abanagan", "water"], ["azar", 909, "آذرگان", "Azargan", "fire"], ["yalda", 930, "شب یلدا", "Yalda", "yalda"], ["khorram", 1001, "خرم‌روز", "Khorram Rooz", "dawn"], ["deyone", 1008, "دی به آذر", "Dey be Azar", "fire"], ["deytwo", 1015, "دی به مهر", "Dey be Mehr", "dawn"], ["deythree", 1023, "دی به دین", "Dey be Din", "snowpeak"], ["bahman", 1102, "بهمنگان", "Bahmangan", "snowpeak"], ["sadeh", 1110, "سده", "Sadeh", "fire"], ["sepandar", 1205, "سپندارمذگان", "Sepandarmazgan", "rose"], ["tree", 1215, "روز درختکاری", "Tree Planting Day", "garden"], ["suri", 0, "چهارشنبه‌سوری", "Chaharshanbe Suri", "bonfire"]]
+ function lastTuesday(p){
+   if(+p.month!==12||+p.day<22)return false
+   const weekday=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:settings.zone}).format(new Date())
+   if(weekday!=='Tue')return false
+   // The next Wednesday must still be in Esfand and the one after it in Farvardin.
+   return +day('persian',new Date(Date.now()+86400000)).month===12 &&
+    +day('persian',new Date(Date.now()+8*86400000)).month===1
  }
  function current(){
   const {year,month,day:dd}=day('gregory')
@@ -25,9 +34,15 @@
   let scene=special?settings.special:settings.scene
   let weather=special?settings.shower:settings.weather
   const p=day('persian'),md=Number(p.month+''+p.day)
-  if(scene==='auto')scene=md>=1225||md<=113?'haftsin':md>=928&&md<=930?'yalda':md>1000?'ice':md<700?'pitch':'night'
+  let title=''
+  const festival=lastTuesday(p)?festivals.at(-1):festivals.find(f=>f[1]===md)
+  if(scene==='auto'&&festival&&settings['f'+festival[0]]!=='skip'){
+   scene=festival[4];title=t(festival[2],festival[3])
+  }
+  if(scene==='auto'&&festival)scene='off'
+  if(scene==='auto')scene=md>=1225||md<=112?'haftsin':md>1000?'ice':md<700?'pitch':'night'
   if(weather==='auto')weather=md>=1225||md<=331?'blossoms':md>=928?'snow':md>700?'leaves':'off'
-  return {scene,weather,delay:Number(settings.delay)*1000,amount:settings.amount}
+  return {title,scene,weather,delay:Number(settings.delay)*1000,amount:settings.amount}
  }
  function clear(){for(const end of stop)end();stop=[];last=''}
  function refresh(){

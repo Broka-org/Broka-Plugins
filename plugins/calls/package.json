@@ -1,0 +1,17 @@
+{
+  "ID": "calls",
+  "Kind": "plugin",
+  "Name": "تماس صوتی و تصویری",
+  "English": "Group audio and video",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

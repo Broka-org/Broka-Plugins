@@ -5,10 +5,9 @@
   "English": "Blossoms and autumn leaves",
   "Targets": [
     "forum",
-    "blog",
     "messenger"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [
     "season-studio"
   ],

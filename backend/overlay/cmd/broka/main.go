@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"broka/internal/bridge"
-	"broka/internal/exchange"
 	"broka/internal/forum"
 	"broka/internal/platform"
 	"broka/internal/store"
@@ -146,10 +145,7 @@ func run() error {
 	if e != nil || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && u.Scheme != "http") {
 		return fmt.Errorf("BASE_URL must be an HTTP(S) origin")
 	}
-	worker, err := bridge.New(ctx, db, base, os.Getenv("BROKA_PLUGINS"))
-	if err != nil {
-		return err
-	}
+	worker := bridge.New(db, base)
 	worker.Push = bridge.PushConfig{Public: os.Getenv("BROKA_PUSH_PUBLIC"), Private: os.Getenv("BROKA_PUSH_PRIVATE"), Contact: os.Getenv("BROKA_PUSH_CONTACT")}
 	if worker.Push.Public != "" && (worker.Push.Private == "" || worker.Push.Contact == "" || u.Scheme != "https") {
 		return fmt.Errorf("push needs HTTPS, VAPID keys and contact")
@@ -179,15 +175,6 @@ func run() error {
 		return fmt.Errorf("bot needs BROKA_BOT_ID and a token of at least 32 bytes")
 	}
 	app := forum.App{PushPublic: worker.Push.Public, DB: db, Base: base, BotID: bot, BotToken: token}
-	if secret := os.Getenv("BROKA_TG_SECRET"); secret != "" {
-		chat, _ := strconv.ParseInt(os.Getenv("BROKA_TG_CHAT"), 10, 64)
-		sender, _ := strconv.ParseInt(os.Getenv("BROKA_TG_SENDER"), 10, 64)
-		category, _ := strconv.ParseInt(os.Getenv("BROKA_TG_CATEGORY"), 10, 64)
-		if bot <= 0 || len(secret) < 32 || chat == 0 || sender <= 0 || category <= 0 {
-			return fmt.Errorf("invalid incoming Telegram configuration")
-		}
-		app.Telegram = forum.Telegram{Secret: secret, Chat: chat, Sender: sender, Category: category}
-	}
 	if key := os.Getenv("BROKA_STRIPE_KEY"); key != "" {
 		secret := os.Getenv("BROKA_STRIPE_WEBHOOK")
 		if len(secret) < 24 || u.Scheme != "https" {
@@ -201,30 +188,7 @@ func run() error {
 			return fmt.Errorf("BROKA_MFA_KEY needs 64 hex characters")
 		}
 	}
-	if issuer := os.Getenv("BROKA_OIDC_ISSUER"); issuer != "" {
-		app.OIDC, err = forum.Discover(ctx, base, issuer, os.Getenv("BROKA_OIDC_ID"), os.Getenv("BROKA_OIDC_SECRET"))
-		if err != nil {
-			return err
-		}
-	}
 	app.Mailer = mailer
-	app.SyncKey = os.Getenv("BROKA_SYNC_KEY")
-	app.BlogURL = strings.TrimRight(os.Getenv("BROKA_BLOG_URL"), "/")
-	blogDSN := os.Getenv("BROKA_BLOG_DSN")
-	if blogDSN != "" {
-		app.BlogURL = base + "/blog"
-	}
-	if (app.BlogURL != "" && !exchange.SafeURL(app.BlogURL)) || (app.SyncKey != "" && (len(app.SyncKey) < 32 || app.BlogURL == "")) {
-		return fmt.Errorf("configure a valid Blog URL and at least 32 bytes for the signing key")
-	}
-	app.IdentityKey = os.Getenv("BROKA_IDENTITY_KEY")
-	app.BlogEndpoint = strings.TrimRight(os.Getenv("BROKA_BLOG_ENDPOINT"), "/")
-	if blogDSN != "" && app.BlogEndpoint == "" && os.Getenv("BROKA_FORUM_ENDPOINT") != "" {
-		app.BlogEndpoint = strings.TrimRight(os.Getenv("BROKA_FORUM_ENDPOINT"), "/") + "/blog"
-	}
-	if app.IdentityKey != "" && (len(app.IdentityKey) < 32 || app.IdentityKey == app.SyncKey || app.IdentityKey == os.Getenv("BROKA_MFA_KEY")) {
-		return fmt.Errorf("BROKA_IDENTITY_KEY needs an independent secret of at least 32 bytes")
-	}
 	var handler http.Handler = app.Handler()
 	srv := http.Server{Addr: env("LISTEN", ":3000"), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 75 * time.Second, IdleTimeout: 60 * time.Second, Handler: handler}
 	return socket.Serve(ctx, &srv)

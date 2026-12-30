@@ -1,0 +1,17 @@
+{
+  "ID": "game-truth",
+  "Kind": "plugin",
+  "Name": "جرئت یا حقیقت",
+  "English": "Truth or dare",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

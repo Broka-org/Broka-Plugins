@@ -1,0 +1,17 @@
+{
+  "ID": "game-bingo",
+  "Kind": "plugin",
+  "Name": "دبرنا",
+  "English": "Bingo",
+  "Targets": [
+    "forum",
+    "messenger"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "arena"
+  ],
+  "Files": [
+    "plugin.js"
+  ]
+}

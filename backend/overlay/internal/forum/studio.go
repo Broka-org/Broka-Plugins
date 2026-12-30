@@ -27,7 +27,6 @@ func (r *request) localize() {
 	r.data["Custom"] = personal
 	r.data["L"] = r.loc
 	r.data["Site"] = r.tr(c["site_fa"].(string), c["site_en"].(string))
-	r.data["BlogURL"] = r.BlogURL
 }
 func display(r *request) {
 	if r.Method == "GET" {
@@ -53,17 +52,14 @@ func (r *request) saveDisplay(d platform.Display) {
 }
 func (r *request) studio() {
 	r.adminOnly()
-	r.identityPanel()
 	d := r.data
 	d["Services"] = r.one(`SELECT
  (SELECT count(*) FROM sessions WHERE expires>now()) AS sessions,
  (SELECT count(*) FROM factors WHERE enabled) AS factors,
  (SELECT count(*) FROM fanout) AS fanout,
- (SELECT count(*) FROM deliveries WHERE state='failed') AS failures,
- (SELECT count(*) FROM blog_links WHERE NOT withdrawn AND tid IS NOT NULL) AS links,
+ 0::bigint AS failures,
  (SELECT count(*) FROM posts WHERE pending) AS pending,
  0 AS messages`)
-	d["SyncReady"] = r.SyncKey != "" && r.BlogURL != ""
 	d["FactorReady"] = len(r.MFAKey) == 32
 	d["PushReady"] = r.PushPublic != ""
 	d["Now"] = time.Now()
@@ -105,15 +101,6 @@ func (r *request) studioAction(act string, id int64) {
 			d.Density = c["density"].(string)
 		}
 		r.exec("UPDATE config SET display=$1,accent=$2,density=$3", d.JSON(), d.Accent, d.Density)
-	case "services":
-		cid := num(r.PostFormValue("category"))
-		on := r.flag("blog")
-		if on && (r.SyncKey == "" || r.BlogURL == "" || !r.public[cid] || r.id("SELECT count(*) FROM category_scope(0,0) WHERE public AND writable AND cid=$1", cid) != 1) {
-			invalid()
-		}
-		if r.has("bridge") {
-			r.exec("UPDATE config SET blog_enabled=$1,blog_category=nullif($2::bigint,0)", on, cid)
-		}
 	case "channel":
 		missing()
 	}

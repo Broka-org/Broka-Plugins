@@ -107,7 +107,7 @@ func (r *request) dashboard(section string) {
 			top = max(top, row["posts"].(int64), row["joined"].(int64))
 		}
 		d["Peak"] = top
-		d["Ops"] = r.one("SELECT (SELECT count(*) FROM posts WHERE pending) AS pending,(SELECT count(*) FROM deliveries WHERE state='failed') AS failures,(SELECT count(*) FROM addons) AS addons,(SELECT count(*) FROM categories) AS forums")
+		d["Ops"] = r.one("SELECT (SELECT count(*) FROM posts WHERE pending) AS pending,0::bigint AS failures,(SELECT count(*) FROM addons) AS addons,(SELECT count(*) FROM categories) AS forums")
 		d["TLS"] = strings.HasPrefix(r.Base, "https://")
 		d["MFAReady"] = len(r.MFAKey) == 32
 	}
@@ -188,6 +188,11 @@ func privacy(r *request) {
 	if !r.MessengerOnly && r.data["LabURL"] != nil && r.URL.Query().Has("lab") {
 		r.data["Samples"] = r.samples()
 		r.data["Review"] = true
+	}
+	r.data["Restrictions"] = r.rows("SELECT u.id,u.name,r.kind FROM relations r JOIN users u ON u.id=r.other WHERE r.uid=$1 AND r.kind IN ('ignore','block') ORDER BY r.kind,lower(u.name) LIMIT 101 OFFSET $2", r.uid, (page(r)-1)*100)
+	pagination(r, len(r.data["Restrictions"].([]M)) > 100)
+	if len(r.data["Restrictions"].([]M)) > 100 {
+		r.data["Restrictions"] = r.data["Restrictions"].([]M)[:100]
 	}
 	r.render("privacy", r.tr("حریم خصوصی و داده‌ها", "Privacy & data"))
 }

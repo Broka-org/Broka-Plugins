@@ -1,0 +1,1 @@
+form[action^="/anonymous"] textarea{min-block-size:6rem}

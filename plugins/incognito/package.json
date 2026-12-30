@@ -1,0 +1,15 @@
+{
+  "ID": "incognito",
+  "Kind": "plugin",
+  "Name": "پیام ناشناس",
+  "English": "Anonymous notes",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "plugin.css"
+  ],
+  "Engine": true
+}

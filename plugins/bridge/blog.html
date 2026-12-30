@@ -1,1 +1,0 @@
-{{define "ext-bridge-forum"}}{{$l:=.L}}{{if and .Forum .Article.topic .Article.discussion $.Config.sync}}<a class="btn" href="{{.Forum}}/t/{{.Article.topic}}">{{T $l "ادامهٔ گفتگو در فروم" "Discuss in Forum"}} · {{N $l .Article.replies}}</a>{{end}}{{end}}

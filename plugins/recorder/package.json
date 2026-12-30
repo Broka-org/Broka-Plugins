@@ -1,0 +1,15 @@
+{
+  "ID": "recorder",
+  "Kind": "plugin",
+  "Name": "ضبط صدا و تصویر",
+  "English": "Voice and video notes",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

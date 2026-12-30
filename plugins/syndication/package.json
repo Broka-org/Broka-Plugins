@@ -1,16 +1,14 @@
 {
   "ID": "syndication",
   "Kind": "plugin",
-  "Revision": 3,
+  "Revision": 4,
   "Name": "خوراک RSS",
   "English": "RSS feeds",
   "Targets": [
-    "forum",
-    "blog"
+    "forum"
   ],
   "Requires": [],
   "Files": [
-    "blog.html",
     "forum.html",
     "server.lua"
   ],
