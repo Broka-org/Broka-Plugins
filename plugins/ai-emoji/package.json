@@ -1,0 +1,19 @@
+{
+  "ID": "ai-emoji",
+  "Kind": "plugin",
+  "Name": "واکنش چهره‌ای",
+  "English": "Character reactions",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio",
+    "ai-avatar",
+    "reactions"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

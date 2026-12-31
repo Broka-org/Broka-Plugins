@@ -34,7 +34,7 @@ func (w *Worker) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-clean.C:
-			if _, e := w.db.Exec(ctx, "DELETE FROM challenges WHERE expires<now();DELETE FROM email_checks WHERE expires<now();DELETE FROM signin_states WHERE expires<now();DELETE FROM limits WHERE expires<now();DELETE FROM resets WHERE expires<now();DELETE FROM sessions WHERE expires<now();DELETE FROM deliveries WHERE state IN ('sent','skipped') AND due<now()-interval '30 days'"); e != nil {
+			if _, e := w.db.Exec(ctx, "DELETE FROM challenges WHERE expires<now();DELETE FROM email_checks WHERE expires<now();DELETE FROM signin_states WHERE expires<now();DELETE FROM limits WHERE expires<now();DELETE FROM ai_meter WHERE day<current_date-30;DELETE FROM resets WHERE expires<now();DELETE FROM sessions WHERE expires<now();DELETE FROM deliveries WHERE state IN ('sent','skipped') AND due<now()-interval '30 days'"); e != nil {
 				slog.Error("cleanup", "err", e)
 			}
 		case <-tick.C:

@@ -1,0 +1,18 @@
+{
+  "ID": "ai-brand",
+  "Kind": "plugin",
+  "Name": "نشان‌وارهٔ پویا",
+  "English": "Seasonal identity",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio",
+    "season-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

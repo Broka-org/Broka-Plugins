@@ -1,0 +1,17 @@
+{
+  "ID": "ai-profile",
+  "Kind": "plugin",
+  "Name": "آینهٔ فعالیت",
+  "English": "Profile highlights",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

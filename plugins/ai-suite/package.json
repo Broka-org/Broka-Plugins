@@ -1,0 +1,25 @@
+{
+  "ID": "ai-suite",
+  "Kind": "plugin",
+  "Name": "مجموعهٔ هوش مصنوعی بروکا",
+  "English": "Broka AI suite",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-avatar",
+    "ai-emoji",
+    "ai-brand",
+    "ai-proof",
+    "ai-badges",
+    "ai-speech",
+    "ai-summary",
+    "ai-profile",
+    "ai-ink"
+  ],
+  "Files": [
+    "plugin.css"
+  ],
+  "Engine": true
+}

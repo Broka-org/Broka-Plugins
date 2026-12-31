@@ -39,7 +39,7 @@ func admin(r *request) {
 	case "teams":
 		r.adminOnly()
 		d["Teams"] = r.rows("SELECT * FROM teams ORDER BY id")
-		d["Memberships"] = r.rows("SELECT m.uid,m.team,u.name,t.name AS team_name,m.expires FROM memberships m JOIN users u ON u.id=m.uid JOIN teams t ON t.id=m.team ORDER BY m.uid DESC LIMIT 100")
+		d["Memberships"] = r.rows("SELECT m.uid,m.team,m.cohort,u.name,t.name AS team_name,m.expires FROM memberships m JOIN users u ON u.id=m.uid JOIN teams t ON t.id=m.team ORDER BY m.uid DESC LIMIT 100")
 	case "reports":
 		d["Queue"] = r.rows("SELECT p.id,p.body,p.root,p.created,(p.picture IS NOT NULL OR p.object_key IS NOT NULL) AS attached,ARRAY(SELECT id FROM media WHERE pid=p.id) AS media,t.title,u.name FROM posts p JOIN topics t ON t.id=p.tid JOIN users u ON u.id=p.uid WHERE p.pending ORDER BY p.id LIMIT 100")
 		d["Reports"] = r.rows(`SELECT s.id,s.reason,s.at,p.id AS pid,p.tid,p.body,t.title,u.name FROM reports s JOIN posts p ON p.id=s.pid JOIN topics t ON t.id=p.tid JOIN users u ON u.id=s.uid WHERE NOT s.closed ORDER BY s.id DESC LIMIT 100`)
@@ -132,7 +132,7 @@ func manage(r *request) {
 					r.exec("DELETE FROM memberships WHERE uid=$1 AND team=$2", id, team)
 				} else {
 					id = r.id("SELECT id FROM users WHERE lower(name)=lower($1) AND pass IS NOT NULL", r.val("name", 2, 40))
-					r.exec("INSERT INTO memberships(uid,team,expires) VALUES($1,$2,now()+nullif($3::int,0)*interval '1 day') ON CONFLICT(uid,team) DO UPDATE SET expires=excluded.expires", id, team, days)
+					r.exec("INSERT INTO memberships(uid,team,expires,cohort) VALUES($1,$2,now()+nullif($3::int,0)*interval '1 day',$4) ON CONFLICT(uid,team) DO UPDATE SET expires=excluded.expires,cohort=coalesce(excluded.cohort,memberships.cohort)", id, team, days, r.cohort())
 				}
 			case "policy":
 				if flag("require_email") && r.Mailer == nil {

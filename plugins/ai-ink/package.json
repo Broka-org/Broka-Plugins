@@ -1,0 +1,17 @@
+{
+  "ID": "ai-ink",
+  "Kind": "plugin",
+  "Name": "دست‌خط من",
+  "English": "Personal typeface",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

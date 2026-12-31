@@ -1,0 +1,17 @@
+{
+  "ID": "ai-speech",
+  "Kind": "plugin",
+  "Name": "دیکته و رونوشت",
+  "English": "Dictation and transcripts",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

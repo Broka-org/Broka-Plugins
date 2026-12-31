@@ -1,0 +1,17 @@
+{
+  "ID": "ai-badges",
+  "Kind": "plugin",
+  "Name": "طراح نشان",
+  "English": "Badge designer",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

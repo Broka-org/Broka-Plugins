@@ -1,0 +1,17 @@
+{
+  "ID": "ai-proof",
+  "Kind": "plugin",
+  "Name": "نگارویار",
+  "English": "Draft review",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

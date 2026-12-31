@@ -71,8 +71,8 @@ func (r *request) loadRail() {
 	}
 	r.data["Leaders"] = r.rows(`WITH recent AS (
  SELECT p.id,p.uid,t.answer FROM posts p JOIN topics t ON t.id=p.tid JOIN categories c ON c.id=t.cid
- WHERE NOT p.hidden AND NOT t.hidden AND c.id=ANY($1::bigint[]) ORDER BY p.id DESC LIMIT 1000),
- scores AS (SELECT p.uid,sum(1+CASE WHEN p.answer=p.id THEN 10 ELSE 0 END+(SELECT count(*) FROM likes WHERE pid=p.id)*2)::bigint AS score
+ WHERE NOT p.hidden AND NOT p.pending AND NOT t.hidden AND NOT blocked_pair(t.uid,$2) AND c.id=ANY($1::bigint[]) ORDER BY p.id DESC LIMIT 1000),
+ scores AS (SELECT p.uid,sum(1+CASE WHEN p.answer=p.id THEN 10 ELSE 0 END+(SELECT coalesce(sum(coalesce(v.points,1)),0) FROM likes l JOIN users u ON u.id=l.uid LEFT JOIN reaction_values v ON v.kind='topic' AND v.code=l.reaction WHERE l.pid=p.id AND l.uid<>p.uid AND NOT u.banned AND NOT blocked_pair(l.uid,$2)))::bigint AS score
  FROM recent p GROUP BY p.uid ORDER BY score DESC,p.uid LIMIT 25)
  SELECT u.id,u.name,u.avatar,s.score FROM scores s JOIN users u ON u.id=s.uid WHERE NOT banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $2>0) AND NOT EXISTS (SELECT FROM relations WHERE kind='ignore' AND ((uid=u.id AND other=$2) OR (uid=$2 AND other=u.id))) ORDER BY s.score DESC,u.id LIMIT 5`, r.scope, r.uid)
 }

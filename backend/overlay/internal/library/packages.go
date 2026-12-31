@@ -381,7 +381,7 @@ func (p Panel) Bootstrap(ctx context.Context, tx pgx.Tx, id, version string) err
 	digest := sum(receipt)
 	if id != "*" {
 		v, ok := idx.Find(id)
-		if !ok || v.Kind != "style" {
+		if !ok || v.Kind != "style" && id != "ai-suite" {
 			return incompatible
 		}
 		digest = v.SHA256
@@ -393,7 +393,7 @@ func (p Panel) Bootstrap(ctx context.Context, tx pgx.Tx, id, version string) err
 	if p.apply(ctx, tx, "install", id, staged, proof, todo) != 0 {
 		return incompatible
 	}
-	if id != "*" {
+	if id != "*" && id != "ai-suite" {
 		config, _, _, _ := p.names()
 		_, e = tx.Exec(ctx, "UPDATE "+config+" SET display=jsonb_set(display::jsonb,'{layout}',to_jsonb($1::text))::text", id)
 	}

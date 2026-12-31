@@ -213,12 +213,12 @@ func (r *request) publish(tid int64, d draft) int64 {
 	}
 	// Keep the row lock short. Insert, increment and auto-watch in one trip.
 	row := r.one(`WITH posted AS (
- INSERT INTO posts(tid,uid,body,root,picture,hidden,pending,created) VALUES($1,$2,$3,$4,$5,$6,$6,clock_timestamp()) RETURNING id),
+ INSERT INTO posts(tid,uid,body,root,picture,hidden,pending,created,site_type) VALUES($1,$2,$3,$4,$5,$6,$6,clock_timestamp(),$8) RETURNING id),
  counted AS (
  UPDATE topics SET active=clock_timestamp(),replies=replies+1 WHERE id=$1 AND NOT $4 AND NOT $6 RETURNING replies::bigint),
  watched AS (
  INSERT INTO watches(uid,tid) SELECT id,$1 FROM users WHERE id=$2 AND auto_watch AND NOT $7 ON CONFLICT DO NOTHING)
- SELECT id,coalesce((SELECT replies FROM counted),0::bigint) AS replies FROM posted`, tid, r.uid, d.Body, root, first, pending, r.bot)
+ SELECT id,coalesce((SELECT replies FROM counted),0::bigint) AS replies FROM posted`, tid, r.uid, d.Body, root, first, pending, r.bot, r.flag("site_type"))
 	pid := row["id"].(int64)
 	r.data["ReplyCount"] = row["replies"]
 	for i := 1; i < len(d.pictures); i++ {

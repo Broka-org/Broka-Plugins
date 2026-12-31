@@ -1,0 +1,16 @@
+{
+  "ID": "ai-studio",
+  "Kind": "plugin",
+  "Name": "استودیوی بروکا",
+  "English": "Broka AI studio",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [],
+  "Files": [
+    "plugin.js",
+    "plugin.css"
+  ],
+  "Engine": true
+}

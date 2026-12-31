@@ -240,6 +240,8 @@ func (a *App) Handler() http.Handler {
 		fmt.Fprintln(w, "ok")
 	})
 	for pattern, h := range map[string]endpoint{
+		"GET /admin/ai": serviceAdmin, "POST /admin/ai": serviceAdmin, "GET /admin/recognition": recognition, "POST /admin/recognition": recognition,
+		"GET /ai": aiStudio, "GET /ai/context": aiContext, "POST /ai": aiSettings, "POST /ai/run": aiRun, "GET /ai/font/{id}": aiFont,
 		"GET /ref/{source}/{kind}/{id}": resolveRef, "GET /desk": desk, "POST /desk": desk, "GET /support": support, "POST /support": support, "GET /complete": complete, "POST /complete": complete,
 		"GET /social": timeline, "POST /social": share, "GET /asset/{id}": asset, "GET /files": files, "POST /files": files,
 		"GET /anonymous": anonymous, "POST /anonymous": anonymous,
@@ -307,7 +309,7 @@ func (a *App) Handler() http.Handler {
 func (a *App) wrap(h endpoint) http.HandlerFunc {
 	return func(w http.ResponseWriter, q *http.Request) {
 		deadline := 12 * time.Second
-		if q.URL.Path == "/sound" || q.URL.Path == "/files" || q.URL.Path == "/social" || q.URL.Path == "/extensions" {
+		if q.URL.Path == "/admin/ai" || q.URL.Path == "/ai/run" || q.URL.Path == "/sound" || q.URL.Path == "/files" || q.URL.Path == "/social" || q.URL.Path == "/extensions" {
 			deadline = 45 * time.Second
 		}
 		ctx, cancel := context.WithTimeout(q.Context(), deadline)
@@ -342,6 +344,9 @@ func (a *App) wrap(h endpoint) http.HandlerFunc {
 		}
 		if q.Method == "POST" {
 			limit := int64(4 << 20)
+			if q.URL.Path == "/ai/run" && r.uid != 0 {
+				limit = 22 << 20
+			}
 			if q.URL.Path == "/sound" && r.uid == 0 {
 				denied()
 			}

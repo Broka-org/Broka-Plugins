@@ -23,3 +23,7 @@ Install composer-scenes, snowfall or blossoms. They depend on season-studio. Ope
 Install arena with individual game-* packages or calls. Only administrators and delegates with games permission can enter prompts or host elimination brackets. Questions and rooms are empty until explicitly created. The engine is shared by the signed native extensions. Game plugins register their individual names and activate the associated server rules. A new native rule requires publishing an updated engine. Sites do not compile it.
 
 The science package includes KaTeX, its license, auto-render and WOFF2 fonts. Use fenced chart blocks with labels and values arrays for local bar and line charts. The incognito and recorder packages require topic approval from the staff desk. See the [operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-17.md).
+
+## Broka AI
+
+Install `ai-suite` for all nine tools or select modules individually. `ai-studio` handles the shared UI and preferences. AI requests require server-side authorization and explicit member consent for the configured provider. `ai-brand` uses the Season Studio calendar. `ai-emoji` depends on character design and reactions. No model is bundled and installation never calls the provider. Read the [operator guide](https://github.com/Broka-org/Broka/blob/main/docs/release-18.md) before enabling a connection.

@@ -1,0 +1,17 @@
+{
+  "ID": "ai-summary",
+  "Kind": "plugin",
+  "Name": "چکیدهٔ گفتگو",
+  "English": "Discussion digest",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}

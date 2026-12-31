@@ -1,0 +1,17 @@
+{
+  "ID": "ai-avatar",
+  "Kind": "plugin",
+  "Name": "چهرهٔ زنده",
+  "English": "Living portraits",
+  "Targets": [
+    "forum"
+  ],
+  "Revision": 1,
+  "Requires": [
+    "ai-studio"
+  ],
+  "Files": [
+    "plugin.js"
+  ],
+  "Engine": true
+}
