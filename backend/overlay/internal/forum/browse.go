@@ -157,14 +157,17 @@ func feed(r *request) {
 	r.render("feed", title)
 }
 func leaders(r *request, limit, offset int64, q string) []M {
-	return r.rows(`WITH visible_posts AS (
- SELECT p.uid,p.id,t.answer FROM posts p JOIN topics t ON t.id=p.tid WHERE NOT p.hidden AND NOT p.pending AND NOT t.hidden AND t.cid=ANY($1::bigint[]) AND NOT blocked_pair(t.uid,$5)),
+	return r.rows(`WITH excluded AS MATERIALIZED (
+ SELECT other AS id FROM relations WHERE uid=$5 AND kind IN ('ignore','block')
+ UNION ALL SELECT uid FROM relations WHERE other=$5 AND kind IN ('ignore','block')),
+ visible_posts AS (
+ SELECT p.uid,p.id,t.answer FROM posts p JOIN topics t ON t.id=p.tid WHERE NOT p.hidden AND NOT p.pending AND NOT t.hidden AND t.cid=ANY($1::bigint[]) AND t.uid NOT IN (SELECT id FROM excluded)),
  scores AS (SELECT uid,sum(points)::bigint score FROM (
  SELECT uid, 1 + CASE WHEN answer=id THEN 10 ELSE 0 END points FROM visible_posts
- UNION ALL SELECT p.uid,coalesce(v.points,1) FROM visible_posts p JOIN likes l ON l.pid=p.id AND l.uid<>p.uid JOIN users u ON u.id=l.uid LEFT JOIN reaction_values v ON v.kind='topic' AND v.code=l.reaction WHERE NOT u.banned AND NOT blocked_pair(l.uid,$5)
- UNION ALL SELECT s.uid,coalesce(v.points,1) FROM social s JOIN social_reactions z ON z.entry=s.id AND z.uid<>s.uid JOIN users u ON u.id=z.uid LEFT JOIN reaction_values v ON v.kind='social' AND v.code=z.emoji WHERE NOT u.banned AND NOT blocked_pair(z.uid,$5) AND social_visible(s,$5,$1)
+ UNION ALL SELECT p.uid,coalesce(v.points,1) FROM visible_posts p JOIN likes l ON l.pid=p.id AND l.uid<>p.uid JOIN users u ON u.id=l.uid LEFT JOIN reaction_values v ON v.kind='topic' AND v.code=l.reaction WHERE NOT u.banned AND l.uid NOT IN (SELECT id FROM excluded)
+ UNION ALL SELECT s.uid,coalesce(v.points,1) FROM social s JOIN social_reactions z ON z.entry=s.id AND z.uid<>s.uid JOIN users u ON u.id=z.uid LEFT JOIN reaction_values v ON v.kind='social' AND v.code=z.emoji WHERE NOT u.banned AND z.uid NOT IN (SELECT id FROM excluded) AND social_visible(s,$5,$1)
  ) events GROUP BY uid)
- SELECT u.id,u.name,u.avatar,u.role,u.bio,coalesce(s.score,0) AS score FROM users u LEFT JOIN scores s ON s.uid=u.id WHERE NOT u.banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $5>0) AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=u.id AND other=$5) OR (uid=$5 AND other=u.id))) AND norm(u.name) LIKE '%'||norm($2)||'%' ORDER BY score DESC,u.id LIMIT $3 OFFSET $4`, r.scope, q, limit, offset, r.uid)
+ SELECT u.id,u.name,u.avatar,u.role,u.bio,coalesce(s.score,0) AS score FROM users u LEFT JOIN scores s ON s.uid=u.id WHERE NOT u.banned AND u.listed AND u.directory AND NOT u.private_profile AND (NOT u.profile_members OR $5>0) AND u.id NOT IN (SELECT id FROM excluded) AND norm(u.name) LIKE '%'||norm($2)||'%' ORDER BY score DESC,u.id LIMIT $3 OFFSET $4`, r.scope, q, limit, offset, r.uid)
 }
 func categories(r *request) {
 	r.data["Items"] = r.rows(`SELECT c.*,count(t.id) AS n,coalesce(sum(t.replies),0) AS replies FROM categories c LEFT JOIN topics t ON t.cid=c.id AND NOT t.hidden WHERE c.id=ANY($1::bigint[]) GROUP BY c.id ORDER BY c.position,c.id`, r.scope)

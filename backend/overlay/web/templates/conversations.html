@@ -19,7 +19,7 @@
 <div class="stack" id="ms-prints" dir="ltr"></div></details>
 <p class="danger" id="ms-error" role="status"></p></section>
 {{end}}
-{{define "sealed"}}{{$d:=index . 0}}{{$l:=$d.L}}{{$u:=index . 2}}{{with index . 1}}{{if .sealed}}<span class="cipher" data-sender="{{$u}}" data-scope="{{.scope}}" data-packet="{{.body}}">{{T $l "پیام رمزگذاری‌شده" "Encrypted message"}}</span>{{else}}<span class="legacy"><small>{{T $l "بایگانی پیش از رمزگذاری" "Archive before encryption"}}</small><br>{{.body}}</span>{{end}}{{end}}{{end}}
+{{define "sealed"}}{{$d:=index . 0}}{{$l:=$d.L}}{{$u:=index . 2}}{{with index . 1}}{{if .sealed}}<span class="cipher" data-sender="{{$u}}" {{if .wire}}data-original-sender="{{.wire.sender}}" data-original-reader="{{.wire.reader}}" data-scope="{{.wire.scope}}"{{else}}data-scope="{{.scope}}"{{end}} data-packet="{{.body}}">{{T $l "پیام رمزگذاری‌شده" "Encrypted message"}}</span>{{else}}<span class="legacy"><small>{{T $l "بایگانی پیش از رمزگذاری" "Archive before encryption"}}</small><br>{{.body}}</span>{{end}}{{end}}{{end}}
 {{define "conversation"}}{{$e:=.L}}
 <div class="stack conversation">
 {{template "conversation-lock" .}}

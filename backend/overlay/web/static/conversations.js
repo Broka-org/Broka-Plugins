@@ -17,7 +17,7 @@ const rng=n=>crypto.getRandomValues(new Uint8Array(n))
 const rsa={name:'RSA-OAEP',hash:'SHA-256'},ec={name:'ECDSA',namedCurve:'P-256'},sigAlg={name:'ECDSA',hash:'SHA-256'}
 const api=globalThis.crypto?.subtle, keyname='broka:ms:v1:'+uid
 const digest=async v=>Array.from(new Uint8Array(await api.digest('SHA-256',enc.encode(v))),n=>n.toString(16).padStart(2,'0')).join('')
-const vaultAAD=pub=>enc.encode(JSON.stringify(['broka.vault.v1',uid,pub.box,pub.sign]))
+const vaultAAD=pub=>enc.encode(JSON.stringify(['broka.vault.v1',pub.vault_uid||uid,pub.box,pub.sign]))
 const header=p=>['broka.messenger.v1',p.from,p.scope,p.nonce,p.iv]
 const signed=p=>enc.encode(JSON.stringify([...header(p),p.body,p.box,p.sign,p.keys]))
 let self=null,bundle=null,active=false,joined=root.dataset.joined==='1'
@@ -182,11 +182,12 @@ async function read(node){
  const local=self
  try{
   const p=JSON.parse(node.dataset.packet)
-  if(p.v!==1||p.scope!==node.dataset.scope||p.from!==node.dataset.sender)throw Error('sender')
+  if(p.v!==1||p.scope!==node.dataset.scope||p.from!==(node.dataset.originalSender||node.dataset.sender))throw Error('sender')
   const verify=await api.importKey('spki',bytes(p.sign),ec,false,['verify'])
   if(!await api.verify(sigAlg,verify,bytes(p.sig),signed(p)))throw Error('signature')
-  await pin(p.from,p)
-  const item=p.keys.find(([id])=>id===uid)
+  // Verify signed IDs as originally delivered, pin against the local identity.
+  await pin(node.dataset.sender,p)
+  const item=p.keys.find(([id])=>id===(node.dataset.originalReader||uid))
   if(!item){node.textContent=tr('پیش از عضویت شما','Not addressed to this account');return}
   const aad=enc.encode(JSON.stringify(header(p)))
   const secret=await api.unwrapKey('raw',bytes(item[1]),local.box,{name:'RSA-OAEP',label:aad},'AES-GCM',false,['decrypt'])

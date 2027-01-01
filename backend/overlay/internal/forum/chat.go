@@ -48,8 +48,8 @@ func chat(r *request) {
 			r.data["History"] = true
 		}
 		const visibleLines = ` FROM chat_lines m JOIN users u ON u.id=m.uid WHERE m.channel=$1 AND NOT m.removed AND NOT blocked_pair($2,m.uid)`
-		lines := r.rows(`SELECT m.id,m.uid,m.body,m.sealed,m.posted,u.avatar,u.name,'chat:'||m.channel||':'||coalesce(m.reply,0) AS scope,
-   (SELECT json_build_object('body',parent.body,'sealed',parent.sealed,'uid',parent.uid::text,'scope','chat:'||parent.channel||':'||coalesce(parent.reply,0)) FROM chat_lines parent WHERE parent.id=m.reply AND parent.channel=m.channel AND NOT parent.removed AND NOT blocked_pair($2,parent.uid)) AS excerpt`+visibleLines+" AND m.id<$3 ORDER BY m.id DESC LIMIT 61", id, r.uid, before)
+		lines := r.rows(`SELECT m.id,m.uid,wire_stamp('chat_lines',m.id,$2) AS wire,m.body,m.sealed,m.posted,u.avatar,u.name,'chat:'||m.channel||':'||coalesce(m.reply,0) AS scope,
+   (SELECT json_build_object('wire',wire_stamp('chat_lines',parent.id,$2),'body',parent.body,'sealed',parent.sealed,'uid',parent.uid::text,'scope','chat:'||parent.channel||':'||coalesce(parent.reply,0)) FROM chat_lines parent WHERE parent.id=m.reply AND parent.channel=m.channel AND NOT parent.removed AND NOT blocked_pair($2,parent.uid)) AS excerpt`+visibleLines+" AND m.id<$3 ORDER BY m.id DESC LIMIT 61", id, r.uid, before)
 		if len(lines) > 60 {
 			r.data["Older"] = lines[59]["id"]
 			lines = lines[:60]
@@ -59,7 +59,7 @@ func chat(r *request) {
 		}
 		r.data["Lines"] = lines
 		if ch["pin"] != nil {
-			r.data["Pinned"] = r.rows("SELECT m.body,m.sealed,m.uid,'chat:'||m.channel||':'||coalesce(m.reply,0) AS scope,u.name"+visibleLines+" AND m.id=$3", id, r.uid, ch["pin"])
+			r.data["Pinned"] = r.rows("SELECT m.body,m.sealed,wire_stamp('chat_lines',m.id,$2) AS wire,m.uid,'chat:'||m.channel||':'||coalesce(m.reply,0) AS scope,u.name"+visibleLines+" AND m.id=$3", id, r.uid, ch["pin"])
 		}
 		if r.URL.Query().Has("partial") {
 			r.data["UID"] = r.uid

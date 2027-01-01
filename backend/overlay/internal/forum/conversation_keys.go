@@ -22,7 +22,7 @@ func conversationKeys(r *request) {
 		}
 	}
 	out := M{"uid": strconv.FormatInt(r.uid, 10)}
-	if rows := r.rows("SELECT box,signing AS sign,salt,iv,vault FROM messenger_keys WHERE uid=$1", r.uid); len(rows) > 0 {
+	if rows := r.rows("SELECT box,signing AS sign,salt,iv,vault,coalesce(vault_uid,uid)::text AS vault_uid FROM messenger_keys WHERE uid=$1", r.uid); len(rows) > 0 {
 		out["bundle"] = rows[0]
 	}
 	writeJSON(r, out)

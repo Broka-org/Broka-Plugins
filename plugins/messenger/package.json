@@ -1,7 +1,7 @@
 {
   "ID": "messenger",
   "Kind": "plugin",
-  "Revision": 4,
+  "Revision": 5,
   "Name": "پیام خصوصی، گروه و اتاق گفتگوی رمزگذاری‌شده",
   "English": "Encrypted direct messages, groups and chat rooms",
   "Targets": [

@@ -8,7 +8,7 @@ func messages(r *request) {
 	if to > 0 {
 		r.data["To"] = r.one("SELECT id,name FROM users WHERE id=$1 AND id<>$2 AND NOT banned AND listed AND NOT blocked_pair(id,$2)", to, r.uid)
 	}
-	r.data["Items"] = r.messagePage(r.rows(`SELECT m.*,'dm:'||least(m.sender,m.recipient)||':'||greatest(m.sender,m.recipient) AS scope,u.name,u.avatar,u.id AS other FROM mail m JOIN users u ON u.id=CASE WHEN sender=$1 THEN recipient ELSE sender END WHERE (sender=$1 OR recipient=$1) AND ($2::bigint=0 OR u.id=$2) AND NOT blocked_pair(m.sender,m.recipient) AND m.id<$3 ORDER BY m.id DESC LIMIT 51`, r.uid, to, r.messageCursor()))
+	r.data["Items"] = r.messagePage(r.rows(`SELECT m.*,wire_stamp('mail',m.id,$1) AS wire,'dm:'||least(m.sender,m.recipient)||':'||greatest(m.sender,m.recipient) AS scope,u.name,u.avatar,u.id AS other FROM mail m JOIN users u ON u.id=CASE WHEN sender=$1 THEN recipient ELSE sender END WHERE (sender=$1 OR recipient=$1) AND ($2::bigint=0 OR u.id=$2) AND NOT blocked_pair(m.sender,m.recipient) AND m.id<$3 ORDER BY m.id DESC LIMIT 51`, r.uid, to, r.messageCursor()))
 	r.render("messages", r.tr("پیام‌های خصوصی", "Private messages"))
 }
 func sendMail(r *request) {
@@ -44,7 +44,7 @@ func roomList(r *request) {
 	if id := num(r.URL.Query().Get("id")); id > 0 {
 		r.data["Room"] = r.one("SELECT r.*,r.seal_id::text AS seal,p.starred FROM rooms r JOIN participants p ON p.room=r.id WHERE p.uid=$1 AND r.id=$2", r.uid, id)
 		r.data["People"] = r.rows("SELECT u.name,u.id FROM participants p JOIN users u ON u.id=p.uid WHERE room=$1 ORDER BY p.joined", id)
-		r.data["Chat"] = r.messagePage(r.rows("SELECT rp.id,rp.uid,rp.sealed,rp.body,rp.at,u.name,u.avatar,'group:'||rm.seal_id::text AS scope FROM room_posts rp JOIN users u ON u.id=rp.uid JOIN rooms rm ON rm.id=rp.room JOIN participants p ON p.room=rp.room AND p.uid=$2 WHERE rp.room=$1 AND NOT blocked_pair(rp.uid,$2) AND rp.id>p.first_sealed AND rp.id<$3 ORDER BY rp.id DESC LIMIT 51", id, r.uid, r.messageCursor()))
+		r.data["Chat"] = r.messagePage(r.rows("SELECT rp.id,rp.uid,wire_stamp('room_posts',rp.id,$2) AS wire,rp.sealed,rp.body,rp.at,u.name,u.avatar,'group:'||rm.seal_id::text AS scope FROM room_posts rp JOIN users u ON u.id=rp.uid JOIN rooms rm ON rm.id=rp.room JOIN participants p ON p.room=rp.room AND p.uid=$2 WHERE rp.room=$1 AND NOT blocked_pair(rp.uid,$2) AND rp.id>p.first_sealed AND rp.id<$3 ORDER BY rp.id DESC LIMIT 51", id, r.uid, r.messageCursor()))
 	}
 	r.render("rooms", r.tr("مکالمه‌های گروهی", "Group conversations"))
 }

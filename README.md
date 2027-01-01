@@ -4,6 +4,8 @@
 
 ## Encrypted conversations
 
+Revision 5 requires the Broka 20 database migration. Upgrade the signed engine and the conversations package together before re-opening a merged site. The server checks access using current IDs. The browser opens archived signed messages with their original sender, reader and scope, pins keys against current accounts, and uses the original account ID for the existing vault. See the [merge guide](https://github.com/Broka-org/Broka/blob/main/docs/release-20.md).
+
 Install the [conversations bundle](plugins/messenger) to add direct messages, small groups and live rooms on Broka's own origin. The existing package ID and encrypted packet format are retained for upgrades. Use the site account, then unlock the message key in the browser. The server does not need a second deployment or a remote messaging URL.
 
 See the [browser code](backend/overlay/web/static/conversations.js), [delivery rules](backend/overlay/internal/forum/conversation_keys.go), [envelope validation](backend/overlay/internal/sealed/envelope.go) and [upgrade notes](https://github.com/Broka-org/Broka/blob/main/docs/release-19.md). Review changes to optional scripts and their integrity attributes together. A changed pinned asset fails the publisher build.
