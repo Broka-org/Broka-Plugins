@@ -4,10 +4,9 @@
   "Name": "تماس صوتی و تصویری",
   "English": "Group audio and video",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [
     "arena"
   ],

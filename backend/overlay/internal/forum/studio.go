@@ -59,7 +59,11 @@ func (r *request) studio() {
  (SELECT count(*) FROM fanout) AS fanout,
  0::bigint AS failures,
  (SELECT count(*) FROM posts WHERE pending) AS pending,
- 0 AS messages`)
+ (SELECT count(*) FROM chat_lines WHERE NOT removed) AS messages`)
+	if r.has("messenger") {
+		d["Channels"] = r.rows("SELECT c.*, (SELECT count(*) FROM chat_lines WHERE channel=c.id AND NOT removed) AS messages FROM channels c ORDER BY archived,id")
+		d["Empty"] = M{}
+	}
 	d["FactorReady"] = len(r.MFAKey) == 32
 	d["PushReady"] = r.PushPublic != ""
 	d["Now"] = time.Now()
@@ -101,8 +105,27 @@ func (r *request) studioAction(act string, id int64) {
 			d.Density = c["density"].(string)
 		}
 		r.exec("UPDATE config SET display=$1,accent=$2,density=$3", d.JSON(), d.Accent, d.Density)
+	case "chat-settings":
+		r.exec("UPDATE config SET chat_enabled=$1", r.flag("enabled"))
 	case "channel":
-		missing()
+		cid := num(r.PostFormValue("category"))
+		if cid > 0 {
+			if _, ok := r.openIDs[cid]; !ok {
+				invalid()
+			}
+		}
+		slow := num(r.PostFormValue("slow"))
+		if slow > 3600 {
+			invalid()
+		}
+		args := []any{r.val("fa", 1, 60), r.val("en", 1, 60), cid, r.val("description", 0, 220), slow, r.flag("locked"), r.flag("archived")}
+		if id == 0 {
+			r.exec("INSERT INTO channels(fa,en,cid,topic,slow,locked,archived) VALUES($1,$2,nullif($3::bigint,0),$4,$5,$6,$7)", args...)
+		} else {
+			if r.exec("UPDATE channels SET fa=$1,en=$2,cid=nullif($3::bigint,0),topic=$4,slow=$5,locked=$6,archived=$7,version=version+1 WHERE id=$8", append(args, id)...) == 0 {
+				missing()
+			}
+		}
 	}
 }
 

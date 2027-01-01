@@ -11,7 +11,7 @@ import (
 )
 
 func (r *request) library() library.Panel {
-	return library.Panel{Runtime: &r.packages, Templates: r.App.tpl, Standalone: r.MessengerOnly, DB: r.DB, Admin: r.admin, UID: r.uid, Config: r.data["Config"].(M)}
+	return library.Panel{Runtime: &r.packages, Templates: r.App.tpl, DB: r.DB, Admin: r.admin, UID: r.uid, Config: r.data["Config"].(M)}
 }
 func guard(n int) {
 	if n != 0 {
@@ -60,20 +60,10 @@ func extensions(r *request) {
 			return
 		}
 		guard(r.library().Manage(r.Context, r.Request))
-		if r.MessengerOnly {
-			r.redirect("/extensions?saved=1")
-		} else {
-			r.redirect("/admin?section=extensions&saved=1")
-		}
+		r.redirect("/admin?section=extensions&saved=1")
 		return
 	}
-	if !r.MessengerOnly {
-		r.redirect("/admin?section=extensions")
-		return
-	}
-	r.data["DeskURL"] = "/extensions?tab=packages"
-	r.library().Management(r.Context, r.data, r.URL.Query().Has("refresh"))
-	r.render("extensions", "GitHub · Broka")
+	r.redirect("/admin?section=extensions")
 }
 
 var symbols = func() []string {
@@ -131,16 +121,14 @@ func privacy(r *request) {
 			r.limit("export-data", 3)
 			me := r.one("SELECT name,email,bio,signature,website,joined,private_profile,profile_members,directory,activity_visible,photo_members,allow_dm,contacts_only,allow_invite,quiet_reading FROM users WHERE id=$1", r.uid)
 			out := M{"profile": me, "media": r.rows("SELECT title,mime,audience,profile,created FROM recordings WHERE owner=$1", r.uid)}
-			if !r.MessengerOnly {
-				out["plugins"] = r.rows("SELECT package,data,updated FROM package_state WHERE uid=$1 ORDER BY package", r.uid)
-				out["collections"] = r.rows("SELECT title,query,shared FROM collections WHERE uid=$1", r.uid)
-				out["posts"] = r.rows("SELECT p.id,p.body,p.created,p.tid FROM posts p JOIN topics t ON t.id=p.tid WHERE p.uid=$1 AND t.cid=ANY($2::bigint[]) AND NOT t.hidden AND NOT p.hidden ORDER BY p.id DESC LIMIT 500", r.uid, r.scope)
-			}
+			out["plugins"] = r.rows("SELECT package,data,updated FROM package_state WHERE uid=$1 ORDER BY package", r.uid)
+			out["collections"] = r.rows("SELECT title,query,shared FROM collections WHERE uid=$1", r.uid)
+			out["posts"] = r.rows("SELECT p.id,p.body,p.created,p.tid FROM posts p JOIN topics t ON t.id=p.tid WHERE p.uid=$1 AND t.cid=ANY($2::bigint[]) AND NOT t.hidden AND NOT p.hidden ORDER BY p.id DESC LIMIT 500", r.uid, r.scope)
 			r.w.Header().Set("Content-Disposition", "attachment; filename=broka-account.json")
 			writeJSON(r, out)
 			return
 		case "samples", "rhythm", "lab-transfer":
-			if r.MessengerOnly || r.data["LabURL"] == nil || !r.flag("review") {
+			if r.data["LabURL"] == nil || !r.flag("review") {
 				denied()
 			}
 			ids := []int64{}
@@ -185,7 +173,7 @@ func privacy(r *request) {
 	r.data["Saved"] = r.URL.Query().Has("saved")
 	r.data["Privacy"] = r.one("SELECT private_profile,profile_members,directory,activity_visible,photo_members,allow_dm,contacts_only,allow_invite,quiet_reading FROM users WHERE id=$1", r.uid)
 	r.data["Blocked"] = r.rows("SELECT u.id,u.name FROM relations l JOIN users u ON u.id=l.other WHERE l.uid=$1 AND l.kind='ignore' ORDER BY u.name LIMIT 200", r.uid)
-	if !r.MessengerOnly && r.data["LabURL"] != nil && r.URL.Query().Has("lab") {
+	if r.data["LabURL"] != nil && r.URL.Query().Has("lab") {
 		r.data["Samples"] = r.samples()
 		r.data["Review"] = true
 	}

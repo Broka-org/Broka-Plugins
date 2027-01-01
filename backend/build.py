@@ -1,5 +1,8 @@
 """Publisher-only compilation. No source patches or Go tools on the site."""
 import argparse
+import base64
+import hashlib
+import re
 import os
 from pathlib import Path
 import shutil
@@ -25,6 +28,16 @@ def main():
         # Run the reviewed SQL and policy checks from the engine, too.
         # A standalone plugins checkout can be paired with a separate styles tree.
         source = overlay.parent.parent
+        # Pinned optional scripts run next to unlocked messages. A change
+        # needs a fresh review, never automatically regenerate their hashes.
+        secure = (overlay / "web/templates/conversation-assets.html").read_text()
+        assets = re.findall(r'/extension/([a-z0-9-]+/plugin\.(?:css|js))\?[^"]+" integrity="sha384-([^"]+)"', secure)
+        if not assets or len(assets) != secure.count("/extension/"):
+            raise ValueError("Unpinned asset on a secure page")
+        for name, digest in assets:
+            body = (source / "plugins" / name).read_bytes()
+            if base64.b64encode(hashlib.sha384(body).digest()).decode() != digest:
+                raise ValueError(f"Review {name} before releasing to secure pages")
         catalog = staging / "catalog"
         catalog.mkdir()
         shutil.copytree(source / "plugins", catalog / "plugins")

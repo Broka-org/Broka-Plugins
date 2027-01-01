@@ -1,13 +1,12 @@
 {
   "ID": "smile-gold",
   "Kind": "plugin",
-  "Name": "شکلک‌های طلایی مسنجر",
+  "Name": "شکلک‌های طلایی گفتگو",
   "English": "Golden IM smiles",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
-  "Revision": 2,
+  "Revision": 3,
   "Requires": [
     "play-tools"
   ],

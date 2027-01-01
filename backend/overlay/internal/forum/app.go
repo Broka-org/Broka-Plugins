@@ -33,7 +33,6 @@ import (
 type M = map[string]any
 type App struct {
 	packages       library.Engine
-	MessengerOnly  bool
 	PushPublic     string
 	Billing        Billing
 	MFAKey         []byte
@@ -43,6 +42,7 @@ type App struct {
 	DB             *pgxpool.Pool
 	Base, BotToken string
 	BotID          int64
+	chatHub        chatHub
 	tpl            *template.Template
 }
 type request struct {
@@ -253,12 +253,17 @@ func (a *App) Handler() http.Handler {
 		"GET /{$}": feed, "GET /categories": categories, "GET /members": members, "GET /u/{id}": profile, "GET /new": compose, "GET /t/{id}": thread, "GET /image/{id}": picture,
 		"GET /recover": recoverPage, "POST /forgot": forgot, "POST /recover": resetPassword,
 		"GET /login": authPage, "GET /register": authPage, "POST /login": login, "POST /register": register, "POST /logout": logout,
-		"GET /chat": messengerLink, "GET /messenger": messengerLink, "GET /display": display, "POST /display": display, "GET /account": account, "POST /account": updateProfile, "POST /password": password, "POST /language": language,
+		"GET /chat": chat, "POST /chat": chat,
+		"GET /messages/client.js": conversationClient,
+		"GET /messages/account":   conversationKeys, "POST /messages/account": conversationKeys,
+		"POST /messages/members": conversationMembers, "GET /messages/poll": conversationPoll,
+		"POST /messages/read": readMail,
+		"GET /display":        display, "POST /display": display, "GET /account": account, "POST /account": updateProfile, "POST /password": password, "POST /language": language,
 		"POST /topics": create, "POST /t/{id}/reply": reply, "POST /t/{id}/action": topicAction, "POST /p/{id}": postAction, "GET /p/{id}/history": history,
-		"GET /notifications": notifications, "POST /read": read, "GET /messages": messengerLink,
+		"GET /notifications": notifications, "POST /read": read, "GET /messages": messages, "POST /messages": sendMail,
 		"GET /security": securityPage, "POST /security": securityAction, "GET /verify": verifyEmail, "POST /verify": verifyEmail,
 		"GET /challenge": challenge, "POST /challenge": challenge,
-		"POST /collections": collection, "GET /activity": discover, "POST /preferences": preferences, "POST /relation/{id}": relation, "POST /subscribe/{id}": watchCategory, "GET /rooms": messengerLink,
+		"POST /collections": collection, "GET /activity": discover, "POST /preferences": preferences, "POST /relation/{id}": relation, "POST /subscribe/{id}": watchCategory, "GET /rooms": roomList, "POST /rooms": rooms,
 		"GET /upgrades": upgrades, "POST /checkout": checkout, "POST /device": device, "GET /avatar/{id}": portrait, "GET /brand.png": logo, "GET /favicon.png": logo, "GET /gallery": gallery, "GET /media/{id}": media, "GET /library": resourceLibrary, "GET /download/{id}": download, "POST /resources/{id}": resourceAction, "GET /admin/style": exportStyle, "GET /admin": admin, "POST /admin": manage,
 		"GET /sitemap.xml": sitemap, "GET /robots.txt": robots, "GET /feed.xml": rss, "GET /legacy/{source}/{id}": legacy,
 		"GET /api/v1/topics": apiTopics, "GET /api/v1/topics/{id}": apiThread, "POST /api/v1/topics": botPost, "POST /api/v1/topics/{id}/replies": botPost,
@@ -269,9 +274,13 @@ func (a *App) Handler() http.Handler {
 	// Bound parallel dynamic and multipart work independently per replica.
 	active, uploads := make(chan struct{}, 256), make(chan struct{}, 16)
 	large := make(chan struct{}, 3)
+	streams := make(chan struct{}, 256)
 	return http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
 		if !strings.HasPrefix(q.URL.Path, "/static/") && q.URL.Path != "/healthz" {
 			gates := []chan struct{}{active}
+			if q.Method == "GET" && q.URL.Path == "/chat" && q.URL.Query().Has("events") {
+				gates = []chan struct{}{streams}
+			}
 			if q.Method == "POST" && strings.HasPrefix(q.Header.Get("Content-Type"), "multipart/") {
 				gates = append(gates, uploads)
 				if q.URL.Path == "/sound" {
@@ -424,11 +433,19 @@ func (r *request) recover() {
 }
 func (r *request) render(view, title string) {
 	d := r.data
-	d["MessengerOnly"] = r.MessengerOnly
-	d["MessengerReady"] = r.has("messenger") && r.messengerOrigin() != nil
+	d["Messaging"] = r.has("messenger")
+	secure := view == "messages" || view == "rooms" || view == "chat"
+	d["SecureView"] = secure
+	if secure {
+		r.w.Header().Set("Referrer-Policy", "no-referrer")
+		r.w.Header().Set("X-Robots-Tag", "noindex, noarchive")
+		r.w.Header().Set("Content-Security-Policy", "default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+	}
 
 	d["View"] = view
-	d["Widgets"] = r.library().Widgets(r.Context, view, r.loc.Code)
+	if !secure {
+		d["Widgets"] = r.library().Widgets(r.Context, view, r.loc.Code)
+	}
 	d["Title"] = title
 	d["EN"] = r.en
 	d["UID"] = r.uid
@@ -455,7 +472,7 @@ func (r *request) render(view, title string) {
 		d["Desc"] = r.tr(c["intro_fa"].(string), c["intro_en"].(string))
 	}
 
-	if !r.MessengerOnly && r.library().Policy("discovery", "showDiscovery", map[string]string{"scope": fmt.Sprint(len(r.scope)), "view": view}, len(r.scope) > 0) {
+	if r.library().Policy("discovery", "showDiscovery", map[string]string{"scope": fmt.Sprint(len(r.scope)), "view": view}, len(r.scope) > 0) {
 		r.summaries(view == "feed")
 	}
 	if view == "feed" {
@@ -466,6 +483,9 @@ func (r *request) render(view, title string) {
 	}
 	if r.uid > 0 {
 		d["Unread"] = r.id(`SELECT (SELECT count(*) FROM notices n JOIN topics t ON t.id=n.tid JOIN categories c ON c.id=t.cid WHERE n.uid=$1 AND n.unread AND NOT t.hidden AND c.id=ANY($2::bigint[]))`, r.uid, r.scope)
+		if r.has("messenger") {
+			d["MailCount"] = r.id("SELECT count(*) FROM mail WHERE recipient=$1 AND unread AND NOT blocked_pair(sender,$1)", r.uid)
+		}
 		if r.Header.Get("Sec-GPC") != "1" {
 			r.exec("UPDATE users SET seen=now() WHERE id=$1 AND NOT quiet_reading AND seen<now()-interval '3 minutes'", r.uid)
 		}
@@ -524,4 +544,15 @@ func (r *request) originOK() bool {
 		return false
 	}
 	return u.Scheme == "http" && (u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost" || u.Hostname() == "::1")
+}
+
+// Serve the reviewed client from the signed engine, only while enabled.
+// The core owns /static/ and need not be rebuilt with this asset.
+func conversationClient(r *request) {
+	r.require()
+	body, err := web.FS.ReadFile("static/conversations.js")
+	check(err)
+	r.w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	r.w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+	r.w.Write(body)
 }

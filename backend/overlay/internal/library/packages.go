@@ -49,9 +49,6 @@ type reader interface {
 }
 
 func (p Panel) product() string {
-	if p.Standalone {
-		return "messenger"
-	}
 	return "forum"
 }
 func (p Panel) read(ctx context.Context, db reader) (map[string]entry, error) {
@@ -71,7 +68,7 @@ func (p Panel) read(ctx context.Context, db reader) (map[string]entry, error) {
 		}
 		idx, e := catalog.Decode(receipt, catalog.Key())
 		i, ok := idx.Find(id)
-		if e != nil || !ok || !(i.Supports(p.product()) || p.Standalone && i.Supports("forum")) || i.Revision != version || i.SHA256 != digest || i.Bytes != int64(len(raw)) || sum(raw) != digest {
+		if e != nil || !ok || !i.Supports(p.product()) || i.Revision != version || i.SHA256 != digest || i.Bytes != int64(len(raw)) || sum(raw) != digest {
 			continue
 		}
 		pack, e := i.Unpack(raw)
@@ -168,9 +165,6 @@ func (p Panel) compile(items map[string]entry) (*snapshot, error) {
 			}
 		}
 		s.features[id] = true
-	}
-	if p.Standalone {
-		s.features["messenger"] = true
 	}
 	return s, nil
 }
@@ -320,20 +314,18 @@ func (p Panel) stage(ctx context.Context, id, digest string) (catalog.Index, []b
 	if len(todo) == 0 {
 		return idx, nil, nil, 409
 	}
-	if !p.Standalone {
-		for name, v := range todo {
-			if v.Engine {
-				engine, ok := idx.Find(p.product() + "-engine")
-				if !ok || engine.Kind != "runtime" {
-					return idx, nil, nil, 409
-				}
-				v.engine, e = engine.Get(ctx, base)
-				if e != nil {
-					return idx, nil, nil, 422
-				}
-				todo[name] = v
-				break
+	for name, v := range todo {
+		if v.Engine {
+			engine, ok := idx.Find(p.product() + "-engine")
+			if !ok || engine.Kind != "runtime" {
+				return idx, nil, nil, 409
 			}
+			v.engine, e = engine.Get(ctx, base)
+			if e != nil {
+				return idx, nil, nil, 422
+			}
+			todo[name] = v
+			break
 		}
 	}
 	return idx, receipt, todo, 0
@@ -381,7 +373,7 @@ func (p Panel) Bootstrap(ctx context.Context, tx pgx.Tx, id, version string) err
 	digest := sum(receipt)
 	if id != "*" {
 		v, ok := idx.Find(id)
-		if !ok || v.Kind != "style" && id != "ai-suite" {
+		if !ok || v.Kind != "style" && id != "ai-suite" && id != "messenger" {
 			return incompatible
 		}
 		digest = v.SHA256
@@ -429,9 +421,6 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 			must(e)
 		}
 	case "enable":
-		if p.Standalone {
-			return 403
-		}
 		tag, err := tx.Exec(ctx, "UPDATE "+addons+" SET disabled=false WHERE id=$1 AND disabled", id)
 		must(err)
 		if tag.RowsAffected() != 1 {
@@ -444,14 +433,6 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 		}
 		changes = append(changes, id)
 	case "disable", "remove":
-		if action == "disable" && p.Standalone {
-			return 403
-		}
-		if p.Standalone {
-			if v, ok := installed[id]; !ok || !v.Supports("messenger") {
-				return 403
-			}
-		}
 		for _, v := range installed {
 			if slices.Contains(v.Requires, id) {
 				return 409
@@ -475,45 +456,41 @@ func (p Panel) apply(ctx context.Context, tx pgx.Tx, action, id string, idx cata
 	default:
 		return 422
 	}
-	if !p.Standalone {
-		table := "package_engine"
-		needed := false
-		for _, v := range installed {
-			if v.Engine {
-				needed = true
-				break
-			}
-		}
-		if !needed {
-			_, e = tx.Exec(ctx, "UPDATE "+table+" SET sleeping=true")
-			must(e)
-			_, e = tx.Exec(ctx, "DELETE FROM "+table+" WHERE NOT EXISTS(SELECT FROM "+addons+" WHERE disabled)")
-			must(e)
-		} else {
-			for _, v := range todo {
-				if len(v.engine) == 0 {
-					continue
-				}
-				artifact, _ := idx.Find(p.product() + "-engine")
-				tag, err := tx.Exec(ctx, "INSERT INTO "+table+"(version,digest,proof,artifact) VALUES($1,$2,$3,$4) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version,digest=excluded.digest,proof=excluded.proof,artifact=excluded.artifact WHERE "+table+".version<excluded.version OR ("+table+".version=excluded.version AND "+table+".digest=excluded.digest)", idx.Version, artifact.SHA256, receipt, v.engine)
-				must(err)
-				if tag.RowsAffected() != 1 {
-					return 409
-				}
-				break
-			}
+	table := "package_engine"
+	needed := false
+	for _, v := range installed {
+		if v.Engine {
+			needed = true
+			break
 		}
 	}
-	if !p.Standalone {
-		for _, v := range installed {
-			if v.Engine {
-				tag, err := tx.Exec(ctx, "UPDATE package_engine SET sleeping=false WHERE version>=16")
-				must(err)
-				if tag.RowsAffected() != 1 {
-					return 409
-				}
-				break
+	if !needed {
+		_, e = tx.Exec(ctx, "UPDATE "+table+" SET sleeping=true")
+		must(e)
+		_, e = tx.Exec(ctx, "DELETE FROM "+table+" WHERE NOT EXISTS(SELECT FROM "+addons+" WHERE disabled)")
+		must(e)
+	} else {
+		for _, v := range todo {
+			if len(v.engine) == 0 {
+				continue
 			}
+			artifact, _ := idx.Find(p.product() + "-engine")
+			tag, err := tx.Exec(ctx, "INSERT INTO "+table+"(version,digest,proof,artifact) VALUES($1,$2,$3,$4) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version,digest=excluded.digest,proof=excluded.proof,artifact=excluded.artifact WHERE "+table+".version<excluded.version OR ("+table+".version=excluded.version AND "+table+".digest=excluded.digest)", idx.Version, artifact.SHA256, receipt, v.engine)
+			must(err)
+			if tag.RowsAffected() != 1 {
+				return 409
+			}
+			break
+		}
+	}
+	for _, v := range installed {
+		if v.Engine {
+			tag, err := tx.Exec(ctx, "UPDATE package_engine SET sleeping=false WHERE version>=16")
+			must(err)
+			if tag.RowsAffected() != 1 {
+				return 409
+			}
+			break
 		}
 	}
 	if _, err := p.compile(installed); err != nil {
@@ -547,7 +524,7 @@ func (p Panel) catalog(ctx context.Context, d M) {
 			list = append(list, a)
 		}
 	}
-	if item, ok := x.Find(p.product() + "-engine"); ok && !p.Standalone {
+	if item, ok := x.Find(p.product() + "-engine"); ok {
 		table := "package_engine"
 		var digest string
 		err := p.DB.QueryRow(ctx, "SELECT digest FROM "+table).Scan(&digest)

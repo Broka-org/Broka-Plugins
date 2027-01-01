@@ -18,7 +18,7 @@ import (
 
 func studioGate(r *request) {
 	r.w.Header().Set("Cache-Control", "private, no-store")
-	if !r.feature("ai-studio") || r.bot || r.MessengerOnly {
+	if !r.feature("ai-studio") || r.bot {
 		missing()
 	}
 }

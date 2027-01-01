@@ -1,4 +1,4 @@
-// Package library implements the shared Broka and Messenger media policy.
+// Package library implements Broka media policy.
 package library
 
 import (
@@ -28,14 +28,13 @@ import (
 
 type M = map[string]any
 type Panel struct {
-	Runtime    *Engine
-	Templates  *template.Template
-	Standalone bool
-	DB         *pgxpool.Pool
-	Admin      bool
-	UID        int64
-	Prefix     string
-	Config     M
+	Runtime   *Engine
+	Templates *template.Template
+	DB        *pgxpool.Pool
+	Admin     bool
+	UID       int64
+	Prefix    string
+	Config    M
 }
 
 func (p Panel) names() (string, string, string, string) {
@@ -77,9 +76,6 @@ func (p Panel) Management(ctx context.Context, d M, refresh bool) {
 	for _, row := range installed {
 		id := row["id"].(string)
 		item, ok := active[id]
-		if p.Standalone && !ok {
-			continue
-		}
 		row["active"] = ok
 		if ok {
 			row["name"], row["english"] = item.Name, item.English

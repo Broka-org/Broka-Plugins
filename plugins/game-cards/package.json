@@ -4,10 +4,9 @@
   "Name": "پاسور · کارت بالاتر",
   "English": "High card",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
-  "Revision": 1,
+  "Revision": 2,
   "Requires": [
     "arena"
   ],

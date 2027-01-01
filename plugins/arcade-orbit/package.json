@@ -4,10 +4,9 @@
   "Name": "مدار",
   "English": "Orbit",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
-  "Revision": 2,
+  "Revision": 3,
   "Requires": [
     "play-tools"
   ],

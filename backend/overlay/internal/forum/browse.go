@@ -174,29 +174,20 @@ func members(r *request) {
 	if r.data["Config"].(M)["directory_members"] == true {
 		r.require()
 	}
-	var v []M
-	if r.MessengerOnly {
-		r.require()
-		v = r.rows("SELECT id,name,avatar,role FROM users WHERE NOT banned AND listed AND directory AND NOT private_profile AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=users.id AND other=$3) OR (uid=$3 AND other=users.id))) AND norm(name) LIKE '%'||norm($1)||'%' ORDER BY name,id LIMIT 25 OFFSET $2", r.URL.Query().Get("q"), (page(r)-1)*24, r.uid)
-	} else {
-		v = leaders(r, 25, (page(r)-1)*24, r.URL.Query().Get("q"))
-	}
+	v := leaders(r, 25, (page(r)-1)*24, r.URL.Query().Get("q"))
 	pagination(r, len(v) > 24)
 	r.data["Items"] = v[:min(24, len(v))]
 	r.render("members", r.tr("اعضای انجمن", "Members"))
 }
 func profile(r *request) {
-	if r.MessengerOnly {
-		r.require()
-	}
 	id := r.pathID()
 	r.data["Profile"] = r.one("SELECT id,name,avatar,bio,website,signature,role,joined,activity_visible,allow_dm AND (NOT contacts_only OR EXISTS(SELECT FROM relations WHERE uid=$1 AND other=$3 AND kind='follow')) AND pass IS NOT NULL AS mailbox,coalesce((SELECT kind FROM relations WHERE uid=$3 AND other=$1),'') AS relation FROM users WHERE id=$1 AND NOT banned AND ((listed AND NOT private_profile AND (NOT profile_members OR $3>0) AND NOT EXISTS(SELECT FROM relations WHERE kind IN ('ignore','block') AND ((uid=$1 AND other=$3) OR (uid=$3 AND other=$1)))) OR $2 OR id=$3)", id, r.level == 2, r.uid)
 	r.data["Track"] = r.library().Track(r.Context, id)
 	r.wall(id)
-	if !r.MessengerOnly && (id == r.uid || r.data["Profile"].(M)["activity_visible"] == true) {
+	if id == r.uid || r.data["Profile"].(M)["activity_visible"] == true {
 		r.honours(id)
 	}
-	if r.MessengerOnly || (r.uid != id && r.data["Profile"].(M)["activity_visible"] != true) {
+	if r.uid != id && r.data["Profile"].(M)["activity_visible"] != true {
 		r.render("profile", r.data["Profile"].(M)["name"].(string))
 		return
 	}

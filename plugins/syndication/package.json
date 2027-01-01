@@ -1,7 +1,7 @@
 {
   "ID": "syndication",
   "Kind": "plugin",
-  "Revision": 4,
+  "Revision": 5,
   "Name": "خوراک RSS",
   "English": "RSS feeds",
   "Targets": [

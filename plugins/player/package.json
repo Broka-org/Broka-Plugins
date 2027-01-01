@@ -1,12 +1,11 @@
 {
   "ID": "player",
   "Kind": "plugin",
-  "Revision": 4,
+  "Revision": 5,
   "Name": "پخش‌کننده و آهنگ پروفایل",
   "English": "Player & profile music",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
   "Requires": [],
   "Files": [

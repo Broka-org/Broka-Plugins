@@ -1,0 +1,77 @@
+{{define "message-cursor"}}{{$l:=.L}}{{$path:="/messages?"}}{{if .Room}}{{$path = printf "/rooms?id=%d&" .Room.id}}{{else if .To}}{{$path = printf "/messages?to=%d&" .To.id}}{{end}}
+<nav class="inline">{{if .Archive}}<a class="btn alt" href="{{$path}}">{{T $l "آخرین پیام‌ها" "Latest messages"}}</a>{{end}}
+{{if .NextMessage}}<a class="btn alt" href="{{$path}}before={{.NextMessage}}">{{T $l "پیام‌های قدیمی‌تر" "Older messages"}}</a>{{end}}</nav>{{end}}
+{{define "conversation-lock"}}{{$l:=.L}}
+<section class="ms panel box stack" id="conversation" data-arena="{{if .Features.arena}}1{{end}}" data-uid="{{.UID}}" data-csrf="{{.CSRF}}" data-view="{{.View}}" data-channel="{{if .Channel}}{{.Channel.id}}{{end}}" data-joined="{{if .Joined}}1{{end}}" data-scope="{{if .Room}}group:{{.Room.seal}}{{end}}" data-group="{{if .Room}}{{.Room.id}}{{end}}" data-to="{{if .To}}{{.To.id}}{{end}}">
+<div class="heading"><h2>{{ico "shield"}} {{T $l "پیام‌های رمزگذاری‌شده" "Encrypted conversations"}}</h2><span class="pill" data-key-state>{{T $l "قفل است" "Locked"}}</span></div>
+<nav class="inline">{{if $.Features.messenger}}<a class="link" href="/messages">{{T $l "دایرکت" "Direct"}}</a>{{end}}{{if $.Features.messenger}}<a class="link" href="/rooms">{{T $l "گروه‌ها" "Groups"}}</a>{{end}}{{if .Config.chat_enabled}}{{if $.Features.messenger}}<a class="link" href="/chat">{{T $l "اتاق‌ها" "Chat rooms"}}</a>{{end}}{{end}}
+{{if .Channel}}<button type="button" class="btn alt" id="ms-join" hidden></button>{{end}}
+<button class="link" id="ms-lock" hidden>{{T $l "قفل و حذف کلید این دستگاه" "Lock and forget this device"}}</button></nav>
+<noscript>{{T $l "برای رمزگذاری باید جاوااسکریپت فعال باشد." "JavaScript is required for encryption."}}</noscript>
+<div id="ms-unlock" class="stack" hidden>
+<p data-key-help></p>
+<label>{{T $l "عبارت محرمانهٔ پیام‌ها" "Message passphrase"}}<input id="ms-pass" type="password" minlength="14" maxlength="256" autocomplete="off"></label>
+<label id="ms-repeat-box">{{T $l "تکرار عبارت محرمانه" "Repeat passphrase"}}<input id="ms-repeat" type="password" maxlength="256" autocomplete="off"></label>
+<label class="inline"><input type="checkbox" id="ms-remember">{{T $l "ذخیرهٔ کلید بازشده فقط روی این دستگاه شخصی" "Keep unlocked keys on this private device"}}</label>
+<button type="button" id="ms-open" class="btn"></button></div>
+<details><summary>{{T $l "کلیدها و حریم خصوصی" "Keys and privacy"}}</summary>
+<p>{{T $l "متن پیام در مرورگر رمز می‌شود. نام، اعضا، زمان و موضوع گروه برای سرور قابل مشاهده‌اند. فقط اعضای حاضر در فهرست گیرندگان هنگام ارسال می‌توانند متن را بخوانند. اثر انگشت کلیدها را از مسیر دیگری مقایسه کنید." "Messages are encrypted in your browser. Names, membership, times and group titles are visible to the server. Only recipients included at send time can read a message. Compare key fingerprints out of band."}}</p>
+<div class="stack" id="ms-prints" dir="ltr"></div></details>
+<p class="danger" id="ms-error" role="status"></p></section>
+{{end}}
+{{define "sealed"}}{{$d:=index . 0}}{{$l:=$d.L}}{{$u:=index . 2}}{{with index . 1}}{{if .sealed}}<span class="cipher" data-sender="{{$u}}" data-scope="{{.scope}}" data-packet="{{.body}}">{{T $l "پیام رمزگذاری‌شده" "Encrypted message"}}</span>{{else}}<span class="legacy"><small>{{T $l "بایگانی پیش از رمزگذاری" "Archive before encryption"}}</small><br>{{.body}}</span>{{end}}{{end}}{{end}}
+{{define "conversation"}}{{$e:=.L}}
+<div class="stack conversation">
+{{template "conversation-lock" .}}
+{{if eq .View "rooms"}}{{template "rooms" .}}{{else if eq .View "chat"}}{{template "chat" .}}
+{{else}}
+<div class="heading"><h1>{{.Title}}</h1><a class="link" href="/members">{{ico "plus"}}{{T $e "انتخاب مخاطب" "Choose a member"}}</a></div>
+{{if .To}}<form class="panel box stack" method="post" action="/messages" data-secure="dm">{{template "csrf" .}}<input type="hidden" name="to" value="{{.To.id}}"><label>{{T $e "پیام به" "Message to"}} <bdi>{{.To.name}}</bdi><textarea dir="auto" data-plain spellcheck="false" autocorrect="off" autocomplete="off" disabled required maxlength="5000"></textarea></label><button class="btn">{{ico "send"}}{{T $e "ارسال" "Send"}}</button></form>{{end}}
+<div class="stack" data-ms-list>
+{{if and .MailCount .Items}}<form action="/messages/read" method="post">{{template "csrf" .}}<input type="hidden" name="last" value="{{(index .Items 0).id}}">{{if .To}}<input type="hidden" name="to" value="{{.To.id}}">{{end}}<button class="link">{{ico "check-check"}}{{T $e "علامت‌گذاری به عنوان خوانده‌شده" "Mark as read"}}</button></form>{{end}}
+{{range .Items}}
+<article class="panel box stack" data-ms-id="{{.id}}">
+<div class="inline">{{template "avatar" .}}{{if eq .sender $.UID}}{{T $e "به" "To"}}{{else if .unread}}<b class="badge">{{T $e "تازه" "New"}}</b>{{end}}
+<a class="link" href="/messages?to={{.other}}"><bdi>{{.name}}</bdi></a><small><time title="{{$e.Stamp .at}}">{{ago $e .at}}</time></small></div>
+<div dir="auto" class="pre">{{template "sealed" (list $ . .sender)}}</div>
+</article>{{else}}{{template "empty" $}}{{end}}
+{{template "message-cursor" .}}</div>
+{{end}}</div>{{end}}
+{{define "rooms"}}{{$e:=.L}}<div class="stack"><div class="heading"><h1>{{.Title}}</h1>{{if $.Features.messenger}}<a class="btn alt" href="/messages">{{T $e "پیام‌های خصوصی" "Direct messages"}}</a>{{end}}</div>
+<div class="chatgrid"><div class="stack">
+<details class="panel box" {{if not .Room}}open{{end}}><summary class="link">{{ico "plus"}}{{T $e "مکالمهٔ جدید" "New conversation"}}</summary><form action="/rooms" method="post" class="stack" data-secure="new">{{template "csrf" .}}
+<label>{{T $e "موضوع" "Subject"}}<input name="subject" required minlength="2" maxlength="120"></label>
+<label>{{T $e "نام اولین مخاطب" "First recipient"}}<input name="name" required maxlength="40"></label>
+<textarea data-plain spellcheck="false" autocorrect="off" autocomplete="off" disabled required maxlength="5000"></textarea><button class="btn" name="action" value="create">{{T $e "شروع" "Create"}}</button></form></details>
+{{range .Rooms}}<a class="panel box" href="/rooms?id={{.id}}">{{if .starred}}<span class="yellow">★</span>{{end}} {{.subject}}<br><small><time title="{{$e.Stamp .updated}}">{{ago $e .updated}}</time></small></a>{{end}}</div>
+<div class="stack">{{if .Room}}<section class="panel box stack"><h2>{{.Room.subject}}</h2>
+<div class="inline">{{range .People}}<a class="pill" href="/u/{{.id}}">{{.name}}</a>{{end}}</div>
+<form method="post" action="/rooms" class="inline">{{template "csrf" .}}<input type="hidden" name="room" value="{{.Room.id}}"><button class="link" name="action" value="star">{{if .Room.starred}}★ {{T $e "برداشتن ستاره" "Unstar"}}{{else}}☆ {{T $e "ستاره‌دار" "Star"}}{{end}}</button><button class="link danger" name="action" value="leave">{{T $e "خروج از مکالمه" "Leave conversation"}}</button></form>
+{{if eq .Room.owner .UID}}<form class="inline" method="post" action="/rooms">{{template "csrf" .}}<input type="hidden" name="room" value="{{.Room.id}}"><input name="name" required placeholder="{{T $e "نام عضو" "Member name"}}"><button class="btn alt" name="action" value="invite">{{T $e "دعوت برای پیام‌های بعدی" "Invite for future messages"}}</button></form>{{end}}
+<form class="stack" method="post" action="/rooms" data-secure="group">{{template "csrf" .}}<input type="hidden" name="room" value="{{.Room.id}}"><textarea data-plain spellcheck="false" autocorrect="off" autocomplete="off" disabled maxlength="5000" required></textarea><button name="action" value="send" class="btn">{{ico "send"}}{{T $e "ارسال" "Send"}}</button></form></section>
+<div class="stack" data-ms-list>{{range .Chat}}<div data-ms-id="{{.id}}" class="panel box stack"><div class="inline">{{template "avatar" .}}<strong>{{.name}}</strong><small><time title="{{$e.Stamp .at}}">{{ago $e .at}}</time></small></div><p class="pre" dir="auto">{{template "sealed" (list $ . .uid)}}</p></div>{{end}}{{template "message-cursor" .}}</div>
+{{else}}{{template "empty" .}}{{end}}</div></div></div>{{end}}
+{{define "chat"}}{{$l:=.L}}<section class="stack">
+<div class="heading"><h1>{{.Title}}</h1>{{if .Admin}}<a href="/admin?section=studio" class="link">{{ico "settings"}}{{T $l "مدیریت اتاق‌ها" "Manage rooms"}}</a>{{end}}</div>
+<div class="pills">{{range .Channels}}<a class="pill {{if eq .id $.Channel.id}}teal{{end}}" href="/chat?room={{.id}}"># {{T $l .fa .en}}{{if .locked}}{{ico "lock-keyhole"}}{{end}}</a>{{else}}<div class="panel launch-body"><span class="launch-icon">{{ico "messages-square"}}</span><h2>{{T $l "اتاقی برای شما در دسترس نیست" "No rooms available to you"}}</h2>{{if $.Admin}}<a class="btn" href="/admin?section=studio#new-room">{{ico "plus"}}{{T $l "ساخت اتاق چت" "Create a chat room"}}</a>{{end}}</div>{{end}}</div>
+{{if .Channel}}<div class="panel live" data-room="{{.Channel.id}}" data-live="{{not .History}}" data-failed="{{T $l "ارسال پیام ممکن نشد. اتصال و مجوز خود را بررسی کنید." "Unable to send. Check your connection and permissions."}}" data-wait="{{T $l "کمی صبر کنید و دوباره بفرستید." "Please wait before sending again."}}">
+<div class="live-head"><div><h2>{{T $l .Channel.fa .Channel.en}}</h2><small>{{.Channel.topic}}</small></div>
+{{if .History}}<a class="link" href="/chat?room={{.Channel.id}}">{{T $l "بازگشت به چت زنده" "Return to live chat"}}</a>{{else}}<small class="live-status"><i></i>{{T $l "اتاق زنده" "Live room"}}</small>{{end}}</div>
+<div id="chat-scroll" role="log" aria-live="polite">{{template "transcript" .}}</div>
+{{if not .History}}{{if .CanChat}}
+<form action="/chat" method="post" id="chat-write" data-secure="chat" class="stack">{{template "csrf" .}}<input type="hidden" name="room" value="{{.Channel.id}}"><input type="hidden" name="action" value="send"><input type="hidden" name="reply">
+<button class="link chat-quote" type="button" hidden></button>
+<div class="inline"><textarea data-plain spellcheck="false" autocorrect="off" autocomplete="off" disabled rows="1" required dir="auto" maxlength="1500" placeholder="{{T $l "پیامت رو بنویس…" "Write a message…"}}"></textarea><button class="btn">{{ico "send"}}{{T $l "ارسال" "Send"}}</button></div>
+{{if .Channel.slow}}<small>{{T $l "فاصلهٔ ارسال به ثانیه" "Seconds between posts"}} · {{N $l .Channel.slow}}</small>{{end}}</form>{{else}}<p class="box">{{T $l "این اتاق برای شما فقط خواندنی است." "This room is read-only for you."}}</p>{{end}}
+<p role="status" class="danger" id="chat-status"></p>{{end}}</div>{{end}}</section>{{end}}
+{{define "transcript"}}{{$l:=.L}}<div data-version="{{.Channel.version}}">
+{{range .Pinned}}<div class="chat-pin">{{ico "pin"}} <b>{{.name}}</b> · <bdi>{{template "sealed" (list $ . .uid)}}</bdi></div>{{end}}
+{{if .Older}}<a class="link" href="/chat?room={{.Channel.id}}&amp;before={{.Older}}">{{T $l "پیام‌های قدیمی‌تر" "Older messages"}}</a>{{end}}
+{{range .Lines}}<article class="chat-line {{if eq .uid $.UID}}own{{end}}">{{template "avatar" .}}<div class="bubble">
+<div class="inline"><a href="/u/{{.uid}}"><strong>{{.name}}</strong></a><small dir="ltr">{{$l.Stamp .posted}}</small></div>
+{{if .excerpt}}<blockquote dir="auto">{{template "sealed" (list $ .excerpt .excerpt.uid)}}</blockquote>{{end}}<p dir="auto">{{template "sealed" (list $ . .uid)}}</p>
+<form method="post" action="/chat" class="inline">{{template "csrf" $}}<input type="hidden" name="room" value="{{$.Channel.id}}"><input type="hidden" name="line" value="{{.id}}">
+{{if and $.CanChat (not $.History)}}<button type="button" class="link" data-reply="{{.id}}">{{T $l "پاسخ" "Reply"}}</button>{{end}}
+{{if $.Staff}}<button class="link" name="action" value="pin">{{if eq .id $.Channel.pin}}{{T $l "برداشتن سنجاق" "Unpin"}}{{else}}{{T $l "سنجاق" "Pin"}}{{end}}</button>{{end}}
+{{if or $.Staff (eq .uid $.UID)}}<button class="link danger" name="action" value="remove" data-confirm>{{T $l "حذف" "Remove"}}</button>{{end}}</form></div></article>
+{{else}}{{template "empty" .}}{{end}}<div id="end"></div></div>{{end}}

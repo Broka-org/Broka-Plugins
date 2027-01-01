@@ -1,3 +1,9 @@
-{{define "ext-messenger-nav"}}{{$e:=.L}}<a href="/messages" class="{{if eq .View "messages"}}active{{end}}">{{ico "mail"}}{{T $e "بروکا مسنجر" "Broka Messenger"}}</a>{{end}}
-{{define "ext-messenger-rooms"}}{{end}}
+{{define "ext-messenger-nav"}}<a href="/messages" class="{{if or (eq .View "messages") (eq .View "rooms")}}active{{end}}">{{ico "mail"}}{{T .L "پیام‌ها" "Messages"}}{{if .MailCount}}<b class="badge">{{N .L .MailCount}}</b>{{end}}</a>{{end}}
+{{define "ext-messenger-rooms"}}{{$l:=.L}}
+<section class="stack"><form action="/admin" method="post" class="panel box stack">{{template "csrf" .}}
+<h2>{{ico "messages-square"}} {{T $l "مدیریت اتاق‌های گفتگو" "Manage chat rooms"}}</h2>
+<label class="inline"><input type="checkbox" name="enabled" {{if .Config.chat_enabled}}checked{{end}}>{{T $l "فعال کردن چت‌روم‌ها" "Enable chat rooms"}}</label>
+<small>{{T $l "این گزینه روی پیام‌های خصوصی و گروه‌ها اثری ندارد." "Direct and group conversations stay available."}}</small>
+<button class="btn" name="action" value="chat-settings">{{T $l "ذخیره" "Save"}}</button></form>
+{{template "roomedit" (list . .Empty)}}{{range .Channels}}{{template "roomedit" (list $ .)}}{{end}}</section>{{end}}
 {{define "ext-messenger-toggle"}}{{end}}

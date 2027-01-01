@@ -1,9 +1,9 @@
 {
   "ID": "messenger",
   "Kind": "plugin",
-  "Revision": 3,
-  "Name": "اتصال پیام‌رسان",
-  "English": "Broka Messenger integration",
+  "Revision": 4,
+  "Name": "پیام خصوصی، گروه و اتاق گفتگوی رمزگذاری‌شده",
+  "English": "Encrypted direct messages, groups and chat rooms",
   "Targets": [
     "forum"
   ],

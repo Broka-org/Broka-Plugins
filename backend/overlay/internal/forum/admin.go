@@ -107,7 +107,7 @@ func manage(r *request) {
 				r.editContent(id)
 			case "style", "challenge", "emoji", "toggle-emoji", "attribute", "toggle-field":
 				r.customize(action, id)
-			case "defaults", "channel", "branding", "logo", "favicon", "services":
+			case "defaults", "channel", "chat-settings", "branding", "logo", "favicon", "services":
 				r.studioAction(action, id)
 			case "clean-spam":
 				id = r.cleanSpam(id)

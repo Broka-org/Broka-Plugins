@@ -50,7 +50,7 @@ func (r *request) checkPackage() {
 			if r.has("sponsor") {
 				r.requirePackage("sponsor")
 			}
-		case "channel":
+		case "channel", "chat-settings":
 			r.requirePackage("messenger")
 		case "team":
 			if r.PostForm.Get("price") != "" {
@@ -60,7 +60,7 @@ func (r *request) checkPackage() {
 			guard(r.library().Gate("reactions", pattern, map[string]string{"method": r.Method, "reaction": r.PostForm.Get("reaction")}))
 		}
 	}
-	if strings.Contains(pattern, " /messenger") {
+	if strings.Contains(pattern, " /messages/") {
 		r.requirePackage("messenger")
 	}
 	if strings.Contains(pattern, " /api/v1/topics") {
@@ -93,7 +93,7 @@ func (a *App) withPackage(id string, h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		cfg["bundle_epoch"] = epoch
-		p := library.Panel{DB: a.DB, Config: cfg, Runtime: &a.packages, Templates: a.tpl, Standalone: a.MessengerOnly}
+		p := library.Panel{DB: a.DB, Config: cfg, Runtime: &a.packages, Templates: a.tpl}
 		if !p.Active(q.Context(), id) {
 			http.NotFound(w, q)
 			return
@@ -111,6 +111,11 @@ func SetupPackages(ctx context.Context, tx pgx.Tx, uid int64) error {
 	}
 	if err := p.Bootstrap(ctx, tx, preset, build); err != nil {
 		return err
+	}
+	if os.Getenv("BROKA_MESSAGES_INSTALL") == "yes" && preset != "*" {
+		if err := p.Bootstrap(ctx, tx, "messenger", build); err != nil {
+			return err
+		}
 	}
 	if suite && preset != "*" {
 		return p.Bootstrap(ctx, tx, "ai-suite", build)

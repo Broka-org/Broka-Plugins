@@ -1,0 +1,17 @@
+{{define "conversation-assets"}}
+<script defer src="/messages/client.js?v={{.Epoch}}"></script>
+{{if index .Features "play-tools"}}<link rel="stylesheet" href="/extension/play-tools/plugin.css?v={{.Epoch}}" integrity="sha384-PFHQ/b52KlnrEj7mr9PHodaRvT6A0eAQ7Ep2AcAHftO269xWfFFrIb5LfFUeyBW0">{{end}}
+{{if index .Features "play-tools"}}<script defer src="/extension/play-tools/plugin.js?v={{.Epoch}}" integrity="sha384-oF0Ols8hP6lfLuKWzxNDM6LUX5yHOEozd8sUaY68P8umVntfEFclbYztq6Ks0+NZ"></script>{{end}}
+{{if index .Features "smile-gold"}}<script defer src="/extension/smile-gold/plugin.js?v={{.Epoch}}" integrity="sha384-mjbPKn1VFMT4CydVASpy9/XU3sGZp+ENt/QDT4pW0OWHQyUmYUZcoiz53o0OMCrY"></script>{{end}}
+{{if index .Features "smile-social"}}<script defer src="/extension/smile-social/plugin.js?v={{.Epoch}}" integrity="sha384-uV2tbql0zxrB+PP5iHhl3yArSlc7Q4OxgpYbd9sM8sgruvOqCWMKTnw7oTKk8uee"></script>{{end}}
+{{if index .Features "smile-pixel"}}<script defer src="/extension/smile-pixel/plugin.js?v={{.Epoch}}" integrity="sha384-kYzkRoETxkpwDYQBgq5wbe9jjfjAR6c45e4zLm0Jc+KjlD8jlBA+01WHvXHkmWnv"></script>{{end}}
+{{if index .Features "arcade-four"}}<script defer src="/extension/arcade-four/plugin.js?v={{.Epoch}}" integrity="sha384-X/IyuVc+7xZQa34J+yJauFpF0nnY4vtb7gRdNCMP+HAt4xOZzO4XiQ0dG2hjZq4b"></script>{{end}}
+{{if index .Features "arcade-pairs"}}<script defer src="/extension/arcade-pairs/plugin.js?v={{.Epoch}}" integrity="sha384-bUybQwtdE1iyvOtl3BkmOrz/6jldC0BUuruAeFL9D0JEhamUvTIsiskQiD1s/zTg"></script>{{end}}
+{{if index .Features "arcade-orbit"}}<script defer src="/extension/arcade-orbit/plugin.js?v={{.Epoch}}" integrity="sha384-/NO9m1NG20epNpn4mAr3r6Zi59qcSTAZ9+UrHy0hINrlH6VVP6rjH+QgtTVR8X0+"></script>{{end}}
+{{if index .Features "season-studio"}}<link rel="stylesheet" href="/extension/season-studio/plugin.css?v={{.Epoch}}" integrity="sha384-b0FuEsDahU3nZOBo4gpupLVPfO9sufzxveRy3v2DqjEW07+9bHiYxHDgPzQhSqyN">{{end}}
+{{if index .Features "season-studio"}}<script defer src="/extension/season-studio/plugin.js?v={{.Epoch}}" integrity="sha384-SnUKx+PcJICS6Pi2elAQdCNRqGay8ulc7O1W+482b11X5UQ1lHqj/YLQr/rFqFT0"></script>{{end}}
+{{if index .Features "composer-scenes"}}<link rel="stylesheet" href="/extension/composer-scenes/plugin.css?v={{.Epoch}}" integrity="sha384-2fmy2LdDU3Abjn25CJmyiThDv3JklH56MU+4kjgF7ku24g3T7ZOZxdubgoEDCTc1">{{end}}
+{{if index .Features "composer-scenes"}}<script defer src="/extension/composer-scenes/plugin.js?v={{.Epoch}}" integrity="sha384-DOwDAZ/+j/6u9mpD9cPB2sZtriIYf6w7G8FficLUstPY7jaHtiiklZ5S8ZrBbYYQ"></script>{{end}}
+{{if index .Features "snowfall"}}<script defer src="/extension/snowfall/plugin.js?v={{.Epoch}}" integrity="sha384-FSoYMNisHsSBBCYvMICo/ZAOKDyQTKaSlCeWp3LYbH3oAuGMrPtKnkfnGbwCo6EY"></script>{{end}}
+{{if index .Features "blossoms"}}<script defer src="/extension/blossoms/plugin.js?v={{.Epoch}}" integrity="sha384-bi4SL0s9A2IvzSfyDssb7eY2hYLtYVXUhE8ExkroN+uGJcbeFHG/xp6tpsUpPVnB"></script>{{end}}
+{{end}}

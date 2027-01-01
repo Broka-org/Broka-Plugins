@@ -2,6 +2,12 @@
 
 منطق افزونه‌های بومی بروکا در پوشهٔ backend نگهداری می‌شود. نصب روی سرور از طریق بروکاور یا پیشخوان خود سرویس انجام می‌شود. کاربران سایت برای نصب افزونه به Go نیاز ندارند.
 
+## Encrypted conversations
+
+Install the [conversations bundle](plugins/messenger) to add direct messages, small groups and live rooms on Broka's own origin. The existing package ID and encrypted packet format are retained for upgrades. Use the site account, then unlock the message key in the browser. The server does not need a second deployment or a remote messaging URL.
+
+See the [browser code](backend/overlay/web/static/conversations.js), [delivery rules](backend/overlay/internal/forum/conversation_keys.go), [envelope validation](backend/overlay/internal/sealed/envelope.go) and [upgrade notes](https://github.com/Broka-org/Broka/blob/main/docs/release-19.md). Review changes to optional scripts and their integrity attributes together. A changed pinned asset fails the publisher build.
+
 ## Publisher workflow
 
 Use the [Broka SDK](https://github.com/Broka-org/Broka) at the commit in `SDK.lock`. A sibling [broka-styles](https://github.com/Broka-org/Broka-Styles) checkout is optional. Build on Linux amd64 with Go 1.26 and Python 3.

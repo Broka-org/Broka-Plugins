@@ -1,7 +1,7 @@
 {
   "ID": "lab",
   "Kind": "plugin",
-  "Revision": 3,
+  "Revision": 4,
   "Name": "انتخاب داده برای بروکالب",
   "English": "Broka Lab opt-in",
   "Targets": [

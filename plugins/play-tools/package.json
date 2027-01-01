@@ -4,10 +4,9 @@
   "Name": "نوار بازی و شکلک",
   "English": "Games & emoticons toolbar",
   "Targets": [
-    "forum",
-    "messenger"
+    "forum"
   ],
-  "Revision": 2,
+  "Revision": 3,
   "Requires": [],
   "Files": [
     "plugin.css",
